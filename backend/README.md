@@ -15,6 +15,7 @@ uv run uvicorn app.main:app --reload     # run the dev server on http://localhos
 uv run ruff check .                      # lint
 uv run ruff format .                     # format
 uv run mypy .                            # type check
+uv run pytest                            # run tests
 ```
 
 Interactive API documentation is served at `/docs` (Swagger UI) and `/redoc`
