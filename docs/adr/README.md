@@ -15,3 +15,4 @@ using the next free number.
 | [0002](0002-modular-monolith-in-a-monorepo.md)   | Modular monolith in a monorepo            | Accepted |
 | [0003](0003-technology-stack.md)                 | Technology stack                          | Accepted |
 | [0004](0004-repository-security-and-branch-protection.md) | Repository security and branch protection | Accepted |
+| [0005](0005-automated-security-scanning.md)      | Automated security scanning               | Accepted |
