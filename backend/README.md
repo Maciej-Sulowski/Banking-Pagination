@@ -39,6 +39,26 @@ outside of production.
 `/health` reports that the process is alive, `/health/ready` that it can also
 reach the database.
 
+## Errors
+
+Every error response uses the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)
+format with the `application/problem+json` media type:
+
+```json
+{
+  "type": "urn:problem:validation-error",
+  "title": "Validation error",
+  "status": 422,
+  "detail": "The request is invalid.",
+  "instance": "/api/v1/transactions",
+  "errors": [
+    { "field": "query.limit", "message": "Input should be less than or equal to 100" }
+  ]
+}
+```
+
+Services raise subclasses of `AppError` and stay unaware of HTTP.
+
 ## Tests
 
 Integration tests start a disposable PostgreSQL container with
