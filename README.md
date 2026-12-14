@@ -30,3 +30,14 @@ backend/    FastAPI application
 frontend/   React application
 docs/adr/   Architecture Decision Records
 ```
+
+## Development
+
+Git hooks are managed with [pre-commit](https://pre-commit.com/). They run
+formatting, linting and basic safety checks (e.g. private keys, large files)
+on staged files before each commit.
+
+```bash
+uv tool install pre-commit
+pre-commit install
+```
