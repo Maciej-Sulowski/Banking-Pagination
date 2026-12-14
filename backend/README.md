@@ -23,6 +23,8 @@ docker compose up -d --wait              # start PostgreSQL on localhost:5434
 
 ```bash
 uv sync                                  # install dependencies
+uv run alembic upgrade head              # apply migrations
+uv run alembic revision --autogenerate -m "add users"    # create a migration
 uv run uvicorn app.main:create_app --factory --reload   # http://localhost:8000
 uv run ruff check .                      # lint
 uv run ruff format .                     # format
@@ -32,3 +34,6 @@ uv run pytest                            # run tests
 
 Interactive API documentation is served at `/docs` (Swagger UI) and `/redoc`
 outside of production.
+
+`/health` reports that the process is alive, `/health/ready` that it can also
+reach the database.
