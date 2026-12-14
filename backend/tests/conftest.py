@@ -3,14 +3,25 @@ from collections.abc import AsyncIterator
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from pydantic import SecretStr
 
-from app.core.config import Settings
+from app.core.config import Environment, Settings
 from app.main import create_app
+
+
+def make_settings(environment: Environment = "test") -> Settings:
+    return Settings(
+        _env_file=None,  # a developer's .env must not influence test results
+        environment=environment,
+        postgres_user="test",
+        postgres_password=SecretStr("test"),
+        postgres_db="test",
+    )
 
 
 @pytest.fixture
 def settings() -> Settings:
-    return Settings(environment="test")
+    return make_settings()
 
 
 @pytest.fixture
