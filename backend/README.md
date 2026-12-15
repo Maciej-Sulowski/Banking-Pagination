@@ -40,6 +40,24 @@ outside of production.
 `/health` reports that the process is alive, `/health/ready` that it can also
 reach the database.
 
+## Authentication
+
+See [ADR 0006](../docs/adr/0006-authentication-strategy.md) for the design.
+
+| Endpoint                     | Purpose                                                   |
+| ---------------------------- | --------------------------------------------------------- |
+| `POST /api/v1/auth/login`    | Returns an access token and sets the refresh token cookie |
+| `POST /api/v1/auth/refresh`  | Rotates the refresh token and returns a new access token  |
+| `POST /api/v1/auth/logout`   | Revokes the session and clears the cookie                 |
+| `GET /api/v1/users/me`       | Returns the signed-in user                                |
+
+To call protected endpoints from Swagger UI, sign in with `POST /auth/login`,
+copy `access_token` from the response, and paste it into the **Authorize**
+dialog.
+
+Login is rate limited per client IP and per email address. The limits are set
+with `LOGIN_RATE_LIMIT_PER_IP` and `LOGIN_RATE_LIMIT_PER_EMAIL`.
+
 ## Errors
 
 Every error response uses the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)
