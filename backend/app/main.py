@@ -1,11 +1,12 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 
-from app.core.config import Settings, get_settings
+from app.core.config import API_V1_PREFIX, Settings, get_settings
 from app.core.db import create_engine, create_session_factory
 from app.core.errors import ERROR_RESPONSES, register_error_handlers
+from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 
 
@@ -28,7 +29,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         responses=ERROR_RESPONSES,
     )
+    app.state.settings = settings
     app.state.session_factory = create_session_factory(engine)
     register_error_handlers(app)
+
+    api = APIRouter(prefix=API_V1_PREFIX)
+    api.include_router(auth_router)
+
     app.include_router(health_router)
+    app.include_router(api)
     return app

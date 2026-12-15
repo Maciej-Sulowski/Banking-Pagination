@@ -1,13 +1,16 @@
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
+from fastapi import Depends, Request
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 type Environment = Literal["local", "test", "production"]
+
+API_V1_PREFIX = "/api/v1"
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
@@ -35,6 +38,8 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr = Field(min_length=32)
     access_token_ttl: timedelta = timedelta(minutes=10)
     refresh_token_ttl: timedelta = timedelta(hours=12)
+    # Browsers treat http://localhost as secure, so this can stay on during development.
+    refresh_cookie_secure: bool = True
 
     @model_validator(mode="after")
     def reject_example_key_in_production(self) -> Self:
@@ -64,3 +69,12 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def get_request_settings(request: Request) -> Settings:
+    """Return the settings the running application was created with."""
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+type SettingsDep = Annotated[Settings, Depends(get_request_settings)]
