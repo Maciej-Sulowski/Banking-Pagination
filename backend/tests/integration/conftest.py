@@ -1,0 +1,85 @@
+from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi import FastAPI
+from pydantic import SecretStr
+from sqlalchemy import Connection
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession
+from testcontainers.community.postgres import PostgresContainer
+
+from app.core.config import Settings
+from app.core.db import create_engine, get_session
+from app.main import create_app
+
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+POSTGRES_IMAGE = "postgres:18-alpine"  # keep in sync with docker-compose.yml
+
+
+@pytest.fixture(scope="session")
+def postgres() -> Iterator[PostgresContainer]:
+    with PostgresContainer(POSTGRES_IMAGE) as container:
+        yield container
+
+
+@pytest.fixture(scope="session")
+def settings(postgres: PostgresContainer) -> Settings:
+    return Settings(
+        _env_file=None,
+        environment="test",
+        postgres_host=postgres.get_container_host_ip(),
+        postgres_port=int(postgres.get_exposed_port(5432)),
+        postgres_user=postgres.username,
+        postgres_password=SecretStr(postgres.password),
+        postgres_db=postgres.dbname,
+    )
+
+
+@pytest.fixture(scope="session")
+def alembic_config() -> Config:
+    return Config(toml_file=BACKEND_ROOT / "pyproject.toml")
+
+
+@pytest.fixture(scope="session")
+async def engine(settings: Settings, alembic_config: Config) -> AsyncIterator[AsyncEngine]:
+    """Engine connected to a database whose schema was built by the real migrations."""
+
+    def upgrade(connection: Connection) -> None:
+        alembic_config.attributes["connection"] = connection
+        command.upgrade(alembic_config, "head")
+
+    engine = create_engine(settings)
+    async with engine.begin() as connection:
+        await connection.run_sync(upgrade)
+    yield engine
+    await engine.dispose()
+
+
+@pytest.fixture
+async def connection(engine: AsyncEngine) -> AsyncIterator[AsyncConnection]:
+    """Connection whose outer transaction is rolled back, so tests do not see each other's data."""
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        yield connection
+        await transaction.rollback()
+
+
+@pytest.fixture
+async def session(connection: AsyncConnection) -> AsyncIterator[AsyncSession]:
+    async with AsyncSession(
+        bind=connection,
+        expire_on_commit=False,
+        # A commit in application code only releases a savepoint, not the outer transaction.
+        join_transaction_mode="create_savepoint",
+    ) as session:
+        yield session
+
+
+@pytest.fixture
+def app(settings: Settings, session: AsyncSession) -> FastAPI:
+    """Application that shares the test's session, so requests see data the test created."""
+    app = create_app(settings)
+    app.dependency_overrides[get_session] = lambda: session
+    return app

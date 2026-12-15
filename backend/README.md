@@ -29,7 +29,8 @@ uv run uvicorn app.main:create_app --factory --reload   # http://localhost:8000
 uv run ruff check .                      # lint
 uv run ruff format .                     # format
 uv run mypy .                            # type check
-uv run pytest                            # run tests
+uv run pytest                            # run all tests (requires Docker)
+uv run pytest tests/unit                 # run unit tests only
 ```
 
 Interactive API documentation is served at `/docs` (Swagger UI) and `/redoc`
@@ -37,3 +38,10 @@ outside of production.
 
 `/health` reports that the process is alive, `/health/ready` that it can also
 reach the database.
+
+## Tests
+
+Integration tests start a disposable PostgreSQL container with
+[testcontainers](https://testcontainers.com/) and build the schema by running
+the real migrations. Each test runs in a transaction that is rolled back at the
+end, so tests stay independent without recreating the database.
