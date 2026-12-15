@@ -5,8 +5,9 @@ from sqlalchemy import Connection
 
 from app.core.config import get_settings
 from app.core.db import Base, create_engine
+from app.modules.users import models as _users_models  # noqa: F401
 
-# Import every module's models here, so that autogenerate can see their tables.
+# Every module's models are imported above, so that autogenerate can see their tables.
 target_metadata = Base.metadata
 
 
