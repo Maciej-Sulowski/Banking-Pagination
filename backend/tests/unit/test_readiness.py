@@ -12,4 +12,4 @@ async def test_readiness_returns_503_when_database_is_unreachable() -> None:
         response = await client.get("/health/ready")
 
     assert response.status_code == 503
-    assert response.json() == {"detail": "Database is unavailable"}
+    assert response.json()["detail"] == "Database is unavailable"

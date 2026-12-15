@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.core.config import Settings, get_settings
 from app.core.db import create_engine, create_session_factory
+from app.core.errors import ERROR_RESPONSES, register_error_handlers
 from app.modules.health.router import router as health_router
 
 
@@ -25,7 +26,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url="/redoc" if settings.docs_enabled else None,
         openapi_url="/openapi.json" if settings.docs_enabled else None,
         lifespan=lifespan,
+        responses=ERROR_RESPONSES,
     )
     app.state.session_factory = create_session_factory(engine)
+    register_error_handlers(app)
     app.include_router(health_router)
     return app
