@@ -13,6 +13,7 @@ from testcontainers.community.postgres import PostgresContainer
 from app.core.config import Settings
 from app.core.db import create_engine, get_session
 from app.main import create_app
+from tests.conftest import TEST_JWT_SECRET_KEY
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 POSTGRES_IMAGE = "postgres:18-alpine"  # keep in sync with docker-compose.yml
@@ -35,6 +36,7 @@ def settings(postgres: PostgresContainer) -> Settings:
         postgres_user=postgres.username,
         postgres_password=SecretStr(postgres.password),
         postgres_db=postgres.dbname,
+        jwt_secret_key=SecretStr(TEST_JWT_SECRET_KEY),
     )
 
 

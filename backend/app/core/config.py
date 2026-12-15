@@ -1,8 +1,9 @@
+from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -26,6 +27,11 @@ class Settings(BaseSettings):
     postgres_user: str
     postgres_password: SecretStr
     postgres_db: str
+
+    # HS256 needs a key at least as long as its 256-bit output (RFC 7518, section 3.2).
+    jwt_secret_key: SecretStr = Field(min_length=32)
+    access_token_ttl: timedelta = timedelta(minutes=10)
+    refresh_token_ttl: timedelta = timedelta(hours=12)
 
     @property
     def database_url(self) -> URL:
