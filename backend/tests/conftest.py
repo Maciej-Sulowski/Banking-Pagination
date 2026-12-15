@@ -36,5 +36,6 @@ def app(settings: Settings) -> FastAPI:
 @pytest.fixture
 async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     # ASGITransport calls the app in-process, so no real server or network is involved.
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+    # HTTPS, because the client only sends cookies marked Secure over a secure connection.
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as client:
         yield client
