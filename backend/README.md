@@ -6,12 +6,24 @@ for the module layout.
 ## Requirements
 
 - [uv](https://docs.astral.sh/uv/) (installs the pinned Python version automatically)
+- Docker, for the local PostgreSQL database
+
+## Configuration
+
+Settings are read from environment variables or the `.env` file in the
+repository root. Database credentials have no defaults, so the application
+refuses to start without them.
+
+```bash
+cp ../.env.example ../.env
+docker compose up -d --wait              # start PostgreSQL on localhost:5434
+```
 
 ## Commands
 
 ```bash
 uv sync                                  # install dependencies
-uv run uvicorn app.main:app --reload     # run the dev server on http://localhost:8000
+uv run uvicorn app.main:create_app --factory --reload   # http://localhost:8000
 uv run ruff check .                      # lint
 uv run ruff format .                     # format
 uv run mypy .                            # type check
