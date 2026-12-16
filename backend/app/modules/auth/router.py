@@ -7,7 +7,12 @@ from app.core.config import API_V1_PREFIX, Settings, SettingsDep
 from app.core.db import SessionDep
 from app.core.rate_limit import RateLimiterDep
 from app.modules.auth.schemas import LoginRequest, TokenResponse
-from app.modules.auth.service import AuthService, InvalidRefreshTokenError, IssuedTokens
+from app.modules.auth.service import (
+    AuthService,
+    InvalidCredentialsError,
+    InvalidRefreshTokenError,
+    IssuedTokens,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -56,16 +61,30 @@ async def login(
     rate_limiter: RateLimiterDep,
 ) -> TokenResponse:
     """Return an access token and set the refresh token cookie."""
-    # Checked before the password: a blocked attempt must not reveal whether it was correct.
     # Behind a reverse proxy, run uvicorn with --proxy-headers so this is the real client IP.
     client_ip = request.client.host if request.client else "unknown"
-    await rate_limiter.check(parse(settings.login_rate_limit_per_ip), "login-ip", client_ip)
-    # Per email as well, so a distributed attack on one account is limited too.
-    await rate_limiter.check(
-        parse(settings.login_rate_limit_per_email), "login-email", credentials.email.lower()
-    )
+    email = credentials.email
+    # Only failures count against an account, and the tight limit is per client, so an
+    # attacker cannot use up the owner's allowance (see ADR 0006).
+    failure_limits = [
+        (parse(settings.login_rate_limit_per_email_and_ip), ("login-email-ip", email, client_ip)),
+        (parse(settings.login_rate_limit_per_email), ("login-email", email)),
+    ]
 
-    tokens = await service.login(credentials.email, credentials.password)
+    # All limits are checked before the password: a blocked attempt must not reveal whether
+    # it was correct. Every attempt counts per IP, because each one costs a password hash.
+    await rate_limiter.hit(parse(settings.login_rate_limit_per_ip), "login-ip", client_ip)
+    for limit, identifiers in failure_limits:
+        await rate_limiter.check(limit, *identifiers)
+
+    try:
+        tokens = await service.login(email, credentials.password)
+    except InvalidCredentialsError:
+        # Concurrent attempts can overshoot a failure limit slightly before they are
+        # recorded; the per-IP limit, counted up front, bounds that.
+        for limit, identifiers in failure_limits:
+            await rate_limiter.record(limit, *identifiers)
+        raise
     return token_response(response, tokens, settings)
 
 
