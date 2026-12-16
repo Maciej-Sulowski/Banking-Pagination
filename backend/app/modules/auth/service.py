@@ -10,10 +10,12 @@ from app.core.errors import UnauthorizedError
 from app.core.security import (
     create_access_token,
     generate_refresh_token,
+    hash_password,
     hash_refresh_token,
+    password_needs_rehash,
     verify_password,
 )
-from app.modules.auth.models import RefreshToken
+from app.modules.auth.models import RefreshToken, RevocationReason
 from app.modules.auth.repository import RefreshTokenRepository
 from app.modules.users.models import User
 from app.modules.users.repository import UserRepository
@@ -51,7 +53,14 @@ class AuthService:
         if user is None or not password_valid or not user.is_active:
             raise InvalidCredentialsError
 
-        tokens = await self._issue_tokens(user, family_id=uuid.uuid4(), now=datetime.now(UTC))
+        if password_needs_rehash(user.password_hash):
+            # The only moment the plain password is known, so the only chance to upgrade.
+            user.password_hash = hash_password(password)
+
+        now = datetime.now(UTC)
+        # Done here rather than by a scheduled job: the user's rows are already being touched.
+        await self._refresh_tokens.delete_expired_for_user(user.id, now)
+        tokens = await self._issue_tokens(user, family_id=uuid.uuid4(), now=now)
         await self._session.commit()
         return tokens
 
@@ -64,9 +73,13 @@ class AuthService:
             raise InvalidRefreshTokenError
 
         if stored.revoked_at is not None:
-            # A rotated token came back, so a copy of it was stolen.
-            logger.warning("Refresh token reuse detected, revoking family %s", stored.family_id)
-            await self._revoke_family_and_commit(stored.family_id, now)
+            if stored.revocation_reason is RevocationReason.ROTATED:
+                # A rotated token came back, so a copy of it was stolen.
+                logger.warning("Refresh token reuse detected, revoking family %s", stored.family_id)
+                await self._revoke_family_and_commit(
+                    stored.family_id, now, RevocationReason.REUSE_DETECTED
+                )
+            # Any other reason, such as logout, means the session simply ended.
             raise InvalidRefreshTokenError
 
         if stored.expires_at <= now:
@@ -74,10 +87,13 @@ class AuthService:
 
         user = await self._users.get_by_id(stored.user_id)
         if user is None or not user.is_active:
-            await self._revoke_family_and_commit(stored.family_id, now)
+            await self._revoke_family_and_commit(
+                stored.family_id, now, RevocationReason.USER_INACTIVE
+            )
             raise InvalidRefreshTokenError
 
         stored.revoked_at = now
+        stored.revocation_reason = RevocationReason.ROTATED
         tokens = await self._issue_tokens(user, family_id=stored.family_id, now=now)
         await self._session.commit()
         return tokens
@@ -87,7 +103,9 @@ class AuthService:
             hash_refresh_token(refresh_token)
         )
         if stored is not None:
-            await self._revoke_family_and_commit(stored.family_id, datetime.now(UTC))
+            await self._revoke_family_and_commit(
+                stored.family_id, datetime.now(UTC), RevocationReason.LOGOUT
+            )
 
     async def _issue_tokens(self, user: User, family_id: uuid.UUID, now: datetime) -> IssuedTokens:
         refresh_token = generate_refresh_token()
@@ -102,6 +120,8 @@ class AuthService:
         access_token = create_access_token(user.id, user.role.value, self._settings, now=now)
         return IssuedTokens(access_token=access_token, refresh_token=refresh_token)
 
-    async def _revoke_family_and_commit(self, family_id: uuid.UUID, now: datetime) -> None:
-        await self._refresh_tokens.revoke_family(family_id, now)
+    async def _revoke_family_and_commit(
+        self, family_id: uuid.UUID, now: datetime, reason: RevocationReason
+    ) -> None:
+        await self._refresh_tokens.revoke_family(family_id, now, reason)
         await self._session.commit()

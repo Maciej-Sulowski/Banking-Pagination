@@ -1,7 +1,15 @@
+import logging
+from datetime import UTC, datetime, timedelta
+
+import pytest
 from httpx import AsyncClient
+from pwdlib.hashers.argon2 import Argon2Hasher
+from sqlalchemy import func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, password_needs_rehash
+from app.modules.auth.models import RefreshToken, RevocationReason
 from tests.integration.conftest import DEFAULT_PASSWORD, MakeUser
 
 LOGIN_URL = "/api/v1/auth/login"
@@ -28,6 +36,50 @@ async def test_login_returns_access_token_and_sets_refresh_cookie(
     cookie = response.headers["set-cookie"]
     for attribute in ("HttpOnly", "Secure", "SameSite=strict", "Path=/api/v1/auth"):
         assert attribute in cookie
+
+
+@pytest.mark.parametrize("email", ["  Jane.Doe@Example.COM ", "jane.doe@bank.local"])
+async def test_login_accepts_any_stored_email_in_any_letter_case(
+    client: AsyncClient, make_user: MakeUser, email: str
+) -> None:
+    # Strict validators reject special-use domains such as .local; a user with one must
+    # still be able to sign in.
+    await make_user(email=email)
+
+    response = await client.post(LOGIN_URL, json={"email": email, "password": DEFAULT_PASSWORD})
+
+    assert response.status_code == 200
+
+
+async def test_login_upgrades_outdated_password_hash(
+    client: AsyncClient, make_user: MakeUser, session: AsyncSession
+) -> None:
+    user = await make_user()
+    user.password_hash = Argon2Hasher(time_cost=1, memory_cost=8192).hash(DEFAULT_PASSWORD)
+    await session.flush()
+
+    response = await client.post(
+        LOGIN_URL, json={"email": user.email, "password": DEFAULT_PASSWORD}
+    )
+
+    assert response.status_code == 200
+    await session.refresh(user)
+    assert password_needs_rehash(user.password_hash) is False
+
+
+async def test_login_deletes_expired_refresh_tokens(
+    client: AsyncClient, make_user: MakeUser, session: AsyncSession
+) -> None:
+    user = await make_user()
+    credentials = {"email": user.email, "password": DEFAULT_PASSWORD}
+    await client.post(LOGIN_URL, json=credentials)
+    await session.execute(
+        update(RefreshToken).values(expires_at=datetime.now(UTC) - timedelta(seconds=1))
+    )
+
+    await client.post(LOGIN_URL, json=credentials)
+
+    assert await session.scalar(select(func.count()).select_from(RefreshToken)) == 1
 
 
 async def test_login_with_wrong_password_is_rejected(
@@ -82,3 +134,40 @@ async def test_logout_without_session_succeeds(client: AsyncClient) -> None:
     response = await client.post(LOGOUT_URL)
 
     assert response.status_code == 204
+
+
+async def test_refresh_after_logout_is_not_reported_as_reuse(
+    client: AsyncClient, make_user: MakeUser, caplog: pytest.LogCaptureFixture
+) -> None:
+    user = await make_user()
+    await client.post(LOGIN_URL, json={"email": user.email, "password": DEFAULT_PASSWORD})
+    refresh_token = client.cookies["refresh_token"]
+    await client.post(LOGOUT_URL)
+    client.cookies.set("refresh_token", refresh_token)
+
+    with caplog.at_level(logging.WARNING):
+        response = await client.post(REFRESH_URL)
+
+    assert response.status_code == 401
+    assert "reuse" not in caplog.text
+
+
+async def test_reuse_of_rotated_token_is_reported(
+    client: AsyncClient,
+    make_user: MakeUser,
+    session: AsyncSession,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    user = await make_user()
+    await client.post(LOGIN_URL, json={"email": user.email, "password": DEFAULT_PASSWORD})
+    rotated_token = client.cookies["refresh_token"]
+    await client.post(REFRESH_URL)
+    client.cookies.set("refresh_token", rotated_token)
+
+    with caplog.at_level(logging.WARNING):
+        response = await client.post(REFRESH_URL)
+
+    assert response.status_code == 401
+    assert "reuse detected" in caplog.text
+    reasons = set(await session.scalars(select(RefreshToken.revocation_reason)))
+    assert reasons == {RevocationReason.ROTATED, RevocationReason.REUSE_DETECTED}

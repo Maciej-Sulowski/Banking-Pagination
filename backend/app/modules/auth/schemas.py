@@ -1,12 +1,14 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.modules.users.email import EmailAddress
 
 
 class LoginRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    email: EmailStr = Field(examples=["jane.doe@example.com"])
+    email: EmailAddress = Field(examples=["jane.doe@example.com"])
     # The upper bound keeps an attacker from making the server hash megabytes of input.
     password: str = Field(min_length=1, max_length=256)
 
