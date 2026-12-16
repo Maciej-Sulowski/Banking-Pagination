@@ -3,6 +3,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.users.email import normalize_email
 from app.modules.users.models import User
 
 
@@ -14,7 +15,7 @@ class UserRepository:
         return await self._session.get(User, user_id)
 
     async def get_by_email(self, email: str) -> User | None:
-        statement = select(User).where(User.email == email.strip().lower())
+        statement = select(User).where(User.email == normalize_email(email))
         return await self._session.scalar(statement)
 
     async def add(self, user: User) -> User:

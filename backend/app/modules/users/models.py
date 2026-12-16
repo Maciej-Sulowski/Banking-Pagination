@@ -2,10 +2,11 @@ import uuid
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, Enum, String, func
+from sqlalchemy import CheckConstraint, DateTime, Enum, String, func
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.core.db import Base
+from app.modules.users.email import EMAIL_MAX_LENGTH, normalize_email
 
 
 class UserRole(StrEnum):
@@ -15,10 +16,14 @@ class UserRole(StrEnum):
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        # The database enforces the normalised form too, so rows written without
+        # the ORM cannot break case-insensitive uniqueness or login lookups.
+        CheckConstraint("email = lower(trim(email))", name="email_normalized"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    # 254 characters is the maximum length of a valid email address (RFC 5321).
-    email: Mapped[str] = mapped_column(String(254), unique=True)
+    email: Mapped[str] = mapped_column(String(EMAIL_MAX_LENGTH), unique=True)
     full_name: Mapped[str] = mapped_column(String(200))
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[UserRole] = mapped_column(
@@ -37,9 +42,9 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     @validates("email")
-    def normalize_email(self, _key: str, email: str) -> str:
+    def validate_email(self, _key: str, email: str) -> str:
         # Normalising before storage keeps the unique constraint case-insensitive.
-        return email.strip().lower()
+        return normalize_email(email)
 
     def __repr__(self) -> str:
         # Leaves out the password hash and personal data, which would otherwise end up in logs.
