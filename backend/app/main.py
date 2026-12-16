@@ -8,6 +8,7 @@ from app.core.db import create_engine, create_session_factory
 from app.core.errors import ERROR_RESPONSES, register_error_handlers
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
+from app.modules.users.router import router as users_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     api = APIRouter(prefix=API_V1_PREFIX)
     api.include_router(auth_router)
+    api.include_router(users_router)
 
     app.include_router(health_router)
     app.include_router(api)
