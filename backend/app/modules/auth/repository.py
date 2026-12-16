@@ -1,10 +1,10 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.auth.models import RefreshToken
+from app.modules.auth.models import RefreshToken, RevocationReason
 
 
 class RefreshTokenRepository:
@@ -22,10 +22,18 @@ class RefreshTokenRepository:
         )
         return await self._session.scalar(statement)
 
-    async def revoke_family(self, family_id: uuid.UUID, now: datetime) -> None:
+    async def revoke_family(
+        self, family_id: uuid.UUID, now: datetime, reason: RevocationReason
+    ) -> None:
         statement = (
             update(RefreshToken)
             .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
-            .values(revoked_at=now)
+            .values(revoked_at=now, revocation_reason=reason)
+        )
+        await self._session.execute(statement)
+
+    async def delete_expired_for_user(self, user_id: uuid.UUID, now: datetime) -> None:
+        statement = delete(RefreshToken).where(
+            RefreshToken.user_id == user_id, RefreshToken.expires_at <= now
         )
         await self._session.execute(statement)

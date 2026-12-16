@@ -1,10 +1,18 @@
 import uuid
 from datetime import datetime
+from enum import StrEnum
 
-from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy import DateTime, Enum, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
+
+
+class RevocationReason(StrEnum):
+    ROTATED = "rotated"
+    LOGOUT = "logout"
+    REUSE_DETECTED = "reuse_detected"
+    USER_INACTIVE = "user_inactive"
 
 
 class RefreshToken(Base):
@@ -21,6 +29,17 @@ class RefreshToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Only a token revoked by rotation signals theft when it comes back.
+    revocation_reason: Mapped[RevocationReason | None] = mapped_column(
+        Enum(
+            RevocationReason,
+            name="revocation_reason",
+            native_enum=False,
+            create_constraint=True,
+            length=20,
+            values_callable=lambda reasons: [reason.value for reason in reasons],
+        )
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
