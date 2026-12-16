@@ -45,6 +45,17 @@ async def test_database_rejects_unknown_role(session: AsyncSession) -> None:
         )
 
 
+async def test_database_rejects_email_that_is_not_normalized(session: AsyncSession) -> None:
+    # Guards rows written without the ORM, e.g. by a data migration or a seed script.
+    with pytest.raises(IntegrityError, match="ck_users_email_normalized"):
+        await session.execute(
+            text(
+                "INSERT INTO users (id, email, full_name, password_hash, role) "
+                "VALUES (gen_random_uuid(), 'Jane.Doe@example.com', 'X', 'hash', 'customer')"
+            )
+        )
+
+
 def test_repr_does_not_expose_personal_data() -> None:
     user = build_user()
 
