@@ -27,7 +27,8 @@ def postgres() -> Iterator[PostgresContainer]:
 @pytest.fixture(scope="session")
 def settings(postgres: PostgresContainer) -> Settings:
     return Settings(
-        _env_file=None,
+        # A developer's .env must not influence test results.
+        _env_file=None,  # pyright: ignore[reportCallIssue]
         environment="test",
         postgres_host=postgres.get_container_host_ip(),
         postgres_port=int(postgres.get_exposed_port(5432)),
