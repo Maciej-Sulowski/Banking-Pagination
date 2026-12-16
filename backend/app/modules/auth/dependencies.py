@@ -20,6 +20,8 @@ bearer_scheme = HTTPBearer(
 class InvalidAccessTokenError(UnauthorizedError):
     type = "urn:problem:invalid-access-token"
     title = "Invalid or expired access token"
+    # The error code tells the client to obtain a new token (RFC 6750, section 3.1).
+    headers = {"WWW-Authenticate": 'Bearer error="invalid_token"'}  # noqa: RUF012 - read-only
 
 
 async def get_current_user(

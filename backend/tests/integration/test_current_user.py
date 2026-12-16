@@ -44,6 +44,17 @@ async def test_me_returns_the_signed_in_user(
     }
 
 
+async def test_me_returns_email_on_special_use_domain(
+    client: AsyncClient, make_user: MakeUser, settings: Settings
+) -> None:
+    user = await make_user(email="jane.doe@bank.local")
+
+    response = await client.get(ME_URL, headers=bearer(user, settings))
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "jane.doe@bank.local"
+
+
 async def test_missing_token_is_rejected(client: AsyncClient) -> None:
     response = await client.get(ME_URL)
 
@@ -71,6 +82,7 @@ async def test_expired_token_is_rejected(
 
     assert response.status_code == 401
     assert response.json()["type"] == "urn:problem:invalid-access-token"
+    assert response.headers["www-authenticate"] == 'Bearer error="invalid_token"'
 
 
 async def test_deactivated_user_is_rejected_before_token_expires(
