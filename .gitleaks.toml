@@ -1,0 +1,8 @@
+# Extends the default rules. Read automatically by gitleaks from the repository root.
+[extend]
+useDefault = true
+
+# Matched by value, not by a commit fingerprint, so the allowance survives rebases.
+[[allowlists]]
+description = "Dummy JWT signing key used only by the test suite"
+regexes = ['''^test-secret-key-that-is-at-least-32-characters-long$''']

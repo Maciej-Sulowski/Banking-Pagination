@@ -1,4 +1,0 @@
-# Findings confirmed as false positives. Each entry is a fingerprint from gitleaks output.
-
-# Dummy JWT signing key used only by the test suite.
-8f6589cdc35664a285331e18a27a12ccf82f4049:backend/tests/conftest.py:generic-api-key:11
