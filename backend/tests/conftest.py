@@ -11,7 +11,8 @@ from app.main import create_app
 
 def make_settings(environment: Environment = "test") -> Settings:
     return Settings(
-        _env_file=None,  # a developer's .env must not influence test results
+        # A developer's .env must not influence test results.
+        _env_file=None,  # pyright: ignore[reportCallIssue]
         environment=environment,
         postgres_user="test",
         postgres_password=SecretStr("test"),
