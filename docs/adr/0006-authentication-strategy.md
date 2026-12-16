@@ -54,6 +54,10 @@ rotated is presented again, either the legitimate client or an attacker holds a
 stolen copy. The server cannot tell which, so it revokes the **whole family**
 and both must sign in again.
 
+Each revoked token records why it was revoked: rotation, logout, reuse or a
+deactivated account. Only a token that was rotated counts as reuse. A token
+presented after logout is simply rejected, so it does not raise a false alarm.
+
 ### Current user and roles
 
 Each authenticated request loads the user from the database. A deactivated
@@ -69,9 +73,22 @@ only by role.
 - Login returns the same error for an unknown email, a wrong password and a
   deactivated account. For an unknown email, a dummy hash is still verified, so
   the response time does not reveal whether the account exists.
-- Login attempts are **rate limited** per client IP address and per email
-  address. Accounts are not locked, because locking lets an attacker block any
-  user by guessing wrong on purpose.
+- Password hashes are upgraded on the next successful login when the hashing
+  parameters change.
+- Login attempts are **rate limited**. Accounts are not locked, because
+  locking lets an attacker block any user by guessing wrong on purpose. For the
+  same reason, the tight limit on one account counts failed attempts per pair
+  of email address and client IP address, so an attacker elsewhere cannot use
+  it to block the owner:
+
+  | Limit | Counts | Default | Stops |
+  | --- | --- | --- | --- |
+  | Per client IP address | Every attempt | 10 per minute | One client trying many accounts |
+  | Per email and IP address | Failed attempts | 5 per minute | One client guessing one password |
+  | Per email address | Failed attempts | 30 per hour | A distributed attack on one account |
+
+  An attempt over any limit is refused before the password is checked, so a
+  blocked attacker does not learn whether the password was correct.
 
 ## Alternatives considered
 
@@ -107,5 +124,10 @@ only by role.
 - The rate limiter keeps its counters in memory, so the limits apply per
   application process. Running several instances requires shared storage such
   as Redis.
+- The loose per-email limit can still be used to block an account, but only by
+  an attacker who controls many IP addresses, and only for as long as they keep
+  failing 30 times an hour.
+- Expired refresh tokens are deleted when their owner next signs in. Tokens of
+  users who never sign in again stay until a scheduled cleanup job is added.
 - Sessions renew while the user is active and end after 12 hours of
   inactivity; there is no absolute session lifetime yet.
