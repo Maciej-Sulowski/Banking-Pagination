@@ -45,10 +45,19 @@ class AppError(Exception):
     status: ClassVar[HTTPStatus] = HTTPStatus.BAD_REQUEST
     type: ClassVar[str] = "urn:problem:bad-request"
     title: ClassVar[str] = "Bad request"
+    headers: ClassVar[dict[str, str] | None] = None
 
     def __init__(self, detail: str | None = None) -> None:
         super().__init__(detail or self.title)
         self.detail = detail
+
+
+class UnauthorizedError(AppError):
+    status = HTTPStatus.UNAUTHORIZED
+    type = "urn:problem:unauthorized"
+    title = "Authentication required"
+    # RFC 9110 requires a 401 response to name the expected authentication scheme.
+    headers = {"WWW-Authenticate": "Bearer"}  # noqa: RUF012 - read-only class constant
 
 
 class NotFoundError(AppError):
@@ -73,6 +82,7 @@ async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
     return problem_response(
         request,
         ProblemDetails(type=exc.type, title=exc.title, status=exc.status, detail=exc.detail),
+        headers=exc.headers,
     )
 
 
