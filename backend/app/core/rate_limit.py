@@ -1,7 +1,7 @@
 import math
 import time
 from http import HTTPStatus
-from typing import Annotated
+from typing import Annotated, NoReturn
 
 from fastapi import Depends, Request
 from limits import RateLimitItem
@@ -35,9 +35,21 @@ class RateLimiter:
         # A moving window has no boundary at which an attacker gets a fresh allowance.
         self._strategy = MovingWindowRateLimiter(MemoryStorage())
 
+    async def hit(self, limit: RateLimitItem, *identifiers: str) -> None:
+        """Count an attempt, and reject it when the limit is already used up."""
+        if not await self._strategy.hit(limit, *identifiers):
+            await self._reject(limit, *identifiers)
+
     async def check(self, limit: RateLimitItem, *identifiers: str) -> None:
-        if await self._strategy.hit(limit, *identifiers):
-            return
+        """Reject when the limit is used up, without counting an attempt."""
+        if not await self._strategy.test(limit, *identifiers):
+            await self._reject(limit, *identifiers)
+
+    async def record(self, limit: RateLimitItem, *identifiers: str) -> None:
+        """Count an attempt that was already handled, such as a failed login."""
+        await self._strategy.hit(limit, *identifiers)
+
+    async def _reject(self, limit: RateLimitItem, *identifiers: str) -> NoReturn:
         stats = await self._strategy.get_window_stats(limit, *identifiers)
         raise TooManyRequestsError(max(1, math.ceil(stats.reset_time - time.time())))
 

@@ -42,11 +42,14 @@ class Settings(BaseSettings):
     # Browsers treat http://localhost as secure, so this can stay on during development.
     refresh_cookie_secure: bool = True
 
-    # Limits use the "limits" notation, e.g. "10/minute" or "100/hour".
+    # Limits use the "limits" notation, e.g. "10/minute" or "100/hour". See ADR 0006.
     login_rate_limit_per_ip: str = "10/minute"
-    login_rate_limit_per_email: str = "5/minute"
+    login_rate_limit_per_email_and_ip: str = "5/minute"
+    login_rate_limit_per_email: str = "30/hour"
 
-    @field_validator("login_rate_limit_per_ip", "login_rate_limit_per_email")
+    @field_validator(
+        "login_rate_limit_per_ip", "login_rate_limit_per_email_and_ip", "login_rate_limit_per_email"
+    )
     @classmethod
     def validate_rate_limit(cls, value: str) -> str:
         parse(value)  # raises ValueError for an invalid limit, so startup fails early
