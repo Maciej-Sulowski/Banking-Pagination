@@ -4,7 +4,8 @@ from pathlib import Path
 from typing import Annotated, Literal, Self
 
 from fastapi import Depends, Request
-from pydantic import Field, SecretStr, model_validator
+from limits import parse
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -40,6 +41,19 @@ class Settings(BaseSettings):
     refresh_token_ttl: timedelta = timedelta(hours=12)
     # Browsers treat http://localhost as secure, so this can stay on during development.
     refresh_cookie_secure: bool = True
+
+    # Limits use the "limits" notation, e.g. "10/minute" or "100/hour". See ADR 0006.
+    login_rate_limit_per_ip: str = "10/minute"
+    login_rate_limit_per_email_and_ip: str = "5/minute"
+    login_rate_limit_per_email: str = "30/hour"
+
+    @field_validator(
+        "login_rate_limit_per_ip", "login_rate_limit_per_email_and_ip", "login_rate_limit_per_email"
+    )
+    @classmethod
+    def validate_rate_limit(cls, value: str) -> str:
+        parse(value)  # raises ValueError for an invalid limit, so startup fails early
+        return value
 
     @model_validator(mode="after")
     def reject_example_key_in_production(self) -> Self:

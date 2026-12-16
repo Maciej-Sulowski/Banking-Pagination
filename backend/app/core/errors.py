@@ -51,6 +51,9 @@ class AppError(Exception):
         super().__init__(detail or self.title)
         self.detail = detail
 
+    def response_headers(self) -> dict[str, str] | None:
+        return self.headers
+
 
 class UnauthorizedError(AppError):
     status = HTTPStatus.UNAUTHORIZED
@@ -88,7 +91,7 @@ async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
     return problem_response(
         request,
         ProblemDetails(type=exc.type, title=exc.title, status=exc.status, detail=exc.detail),
-        headers=exc.headers,
+        headers=exc.response_headers(),
     )
 
 
