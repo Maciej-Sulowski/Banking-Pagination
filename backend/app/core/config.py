@@ -1,15 +1,18 @@
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 type Environment = Literal["local", "test", "production"]
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+
+# The key published in .env.example. Anyone can read it, so it must never sign real tokens.
+EXAMPLE_JWT_SECRET_KEY = "local-development-only-replace-with-a-random-value"  # noqa: S105
 
 
 class Settings(BaseSettings):
@@ -32,6 +35,15 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr = Field(min_length=32)
     access_token_ttl: timedelta = timedelta(minutes=10)
     refresh_token_ttl: timedelta = timedelta(hours=12)
+
+    @model_validator(mode="after")
+    def reject_example_key_in_production(self) -> Self:
+        if (
+            self.environment == "production"
+            and self.jwt_secret_key.get_secret_value() == EXAMPLE_JWT_SECRET_KEY
+        ):
+            raise ValueError("JWT_SECRET_KEY still has the example value from .env.example")
+        return self
 
     @property
     def database_url(self) -> URL:

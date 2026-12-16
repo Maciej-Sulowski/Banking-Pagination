@@ -4,7 +4,6 @@ import hashlib
 import secrets
 import uuid
 from datetime import UTC, datetime
-from functools import cache
 from typing import Literal
 
 import jwt
@@ -25,9 +24,8 @@ def hash_password(password: str) -> str:
     return _password_hash.hash(password)
 
 
-@cache
-def _dummy_password_hash() -> str:
-    return _password_hash.hash(secrets.token_urlsafe(16))
+# Computed at import, so that the first login with an unknown email is not slower than the rest.
+_DUMMY_PASSWORD_HASH = _password_hash.hash(secrets.token_urlsafe(16))
 
 
 def verify_password(password: str, password_hash: str | None) -> bool:
@@ -37,9 +35,15 @@ def verify_password(password: str, password_hash: str | None) -> bool:
     time does not reveal which email addresses are registered.
     """
     if password_hash is None:
-        _password_hash.verify(password, _dummy_password_hash())
+        _password_hash.verify(password, _DUMMY_PASSWORD_HASH)
         return False
     return _password_hash.verify(password, password_hash)
+
+
+def password_needs_rehash(password_hash: str) -> bool:
+    """Tell whether a hash was made with outdated parameters and should be replaced."""
+    hasher = _password_hash.current_hasher
+    return not hasher.identify(password_hash) or hasher.check_needs_rehash(password_hash)
 
 
 class AccessTokenClaims(BaseModel):

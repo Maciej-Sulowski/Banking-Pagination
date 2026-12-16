@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
+from pwdlib.hashers.argon2 import Argon2Hasher
 from pydantic import SecretStr
 
 from app.core.config import Settings
@@ -16,6 +17,7 @@ from app.core.security import (
     generate_refresh_token,
     hash_password,
     hash_refresh_token,
+    password_needs_rehash,
     verify_password,
 )
 from tests.conftest import TEST_JWT_SECRET_KEY
@@ -38,6 +40,14 @@ class TestPasswords:
 
     def test_verify_without_hash_always_fails(self) -> None:
         assert verify_password("anything", None) is False
+
+    def test_hash_with_current_parameters_needs_no_rehash(self) -> None:
+        assert password_needs_rehash(hash_password("correct horse")) is False
+
+    def test_hash_with_outdated_parameters_needs_rehash(self) -> None:
+        outdated = Argon2Hasher(time_cost=1, memory_cost=8192).hash("correct horse")
+
+        assert password_needs_rehash(outdated) is True
 
 
 class TestAccessToken:
