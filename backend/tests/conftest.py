@@ -8,6 +8,8 @@ from pydantic import SecretStr
 from app.core.config import Environment, Settings
 from app.main import create_app
 
+TEST_JWT_SECRET_KEY = "test-secret-key-that-is-at-least-32-characters-long"
+
 
 def make_settings(environment: Environment = "test") -> Settings:
     return Settings(
@@ -16,6 +18,7 @@ def make_settings(environment: Environment = "test") -> Settings:
         postgres_user="test",
         postgres_password=SecretStr("test"),
         postgres_db="test",
+        jwt_secret_key=SecretStr(TEST_JWT_SECRET_KEY),
     )
 
 
