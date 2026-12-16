@@ -10,7 +10,7 @@ def test_missing_database_credentials_fail_at_startup(monkeypatch: pytest.Monkey
         monkeypatch.delenv(name, raising=False)
 
     with pytest.raises(ValidationError) as exc_info:
-        Settings(_env_file=None)
+        Settings(_env_file=None)  # pyright: ignore[reportCallIssue]  # fields are meant to come from env
 
     missing = {error["loc"][0] for error in exc_info.value.errors()}
     assert missing == {"postgres_user", "postgres_password", "postgres_db"}

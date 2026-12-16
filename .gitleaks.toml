@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+# Allowlists match the file and the value, not a commit, so they survive rebases.
+[[allowlists]]
+description = "Dummy JWT signing key used only by the test suite"
+condition = "AND"
+paths = ['''^backend/tests/conftest\.py$''']
+regexes = ['''^test-secret-key-that-is-at-least-32-characters-long$''']
