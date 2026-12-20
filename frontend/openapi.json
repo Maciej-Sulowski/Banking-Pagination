@@ -413,6 +413,106 @@
           }
         }
       }
+    },
+    "/api/v1/backoffice/customers": {
+      "get": {
+        "tags": [
+          "back office"
+        ],
+        "summary": "List customers (staff only)",
+        "operationId": "list_customers_api_v1_backoffice_customers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CustomerSort",
+              "default": "full_name"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "asc"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CustomerStatus",
+              "default": "active"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SearchText",
+              "description": "Part of the name or email address.",
+              "default": ""
+            },
+            "description": "Part of the name or email address."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OffsetPage_CustomerRead_"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error in the RFC 9457 format",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -493,6 +593,63 @@
         ],
         "title": "CursorPage[TransactionRead]"
       },
+      "CustomerRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name",
+            "examples": [
+              "Jane Doe"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "examples": [
+              "jane.doe@example.com"
+            ]
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/UtcDatetime"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "full_name",
+          "email",
+          "is_active",
+          "created_at"
+        ],
+        "title": "CustomerRead"
+      },
+      "CustomerSort": {
+        "type": "string",
+        "enum": [
+          "full_name",
+          "email",
+          "created_at"
+        ],
+        "title": "CustomerSort"
+      },
+      "CustomerStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "inactive",
+          "all"
+        ],
+        "title": "CustomerStatus"
+      },
       "Direction": {
         "type": "string",
         "enum": [
@@ -566,6 +723,47 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "OffsetPage_CustomerRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Number of matching items on all pages.",
+            "examples": [
+              137
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page",
+            "examples": [
+              1
+            ]
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size",
+            "examples": [
+              20
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "OffsetPage[CustomerRead]"
       },
       "ProblemDetails": {
         "properties": {
@@ -642,6 +840,19 @@
           "status"
         ],
         "title": "ProblemDetails"
+      },
+      "SearchText": {
+        "type": "string",
+        "maxLength": 100,
+        "pattern": "^[^\\x00]*$"
+      },
+      "SortOrder": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "title": "SortOrder"
       },
       "TokenResponse": {
         "properties": {

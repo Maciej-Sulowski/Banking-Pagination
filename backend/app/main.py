@@ -9,6 +9,7 @@ from app.core.errors import ERROR_RESPONSES, register_error_handlers
 from app.core.rate_limit import RateLimiter
 from app.modules.accounts.router import router as accounts_router
 from app.modules.auth.router import router as auth_router
+from app.modules.backoffice.router import router as backoffice_router
 from app.modules.health.router import router as health_router
 from app.modules.transactions.router import router as transactions_router
 from app.modules.users.router import router as users_router
@@ -43,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(users_router)
     api.include_router(accounts_router)
     api.include_router(transactions_router)
+    api.include_router(backoffice_router)
 
     app.include_router(health_router)
     app.include_router(api)
