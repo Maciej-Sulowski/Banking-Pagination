@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, Request, Response, status
-from limits import parse
 
 from app.core.config import API_V1_PREFIX, Settings, SettingsDep
 from app.core.db import SessionDep
-from app.core.rate_limit import RateLimiterDep
+from app.core.rate_limit import RateLimit, RateLimiterDep, client_network
 from app.modules.auth.schemas import LoginRequest, TokenResponse
 from app.modules.auth.service import (
     AuthService,
@@ -62,29 +61,19 @@ async def login(
 ) -> TokenResponse:
     """Return an access token and set the refresh token cookie."""
     # Behind a reverse proxy, run uvicorn with --proxy-headers so this is the real client IP.
-    client_ip = request.client.host if request.client else "unknown"
+    client = client_network(request.client.host) if request.client else "unknown"
     email = credentials.email
-    # Only failures count against an account, and the tight limit is per client, so an
-    # attacker cannot use up the owner's allowance (see ADR 0006).
-    failure_limits = [
-        (parse(settings.login_rate_limit_per_email_and_ip), ("login-email-ip", email, client_ip)),
-        (parse(settings.login_rate_limit_per_email), ("login-email", email)),
-    ]
 
     # All limits are checked before the password: a blocked attempt must not reveal whether
     # it was correct. Every attempt counts per IP, because each one costs a password hash.
-    await rate_limiter.hit(parse(settings.login_rate_limit_per_ip), "login-ip", client_ip)
-    for limit, identifiers in failure_limits:
-        await rate_limiter.check(limit, *identifiers)
-
-    try:
+    await rate_limiter.hit(RateLimit(settings.login_rate_limit_per_ip, ("login-ip", client)))
+    # Only failures count against an account, so its owner's sign-ins do not use up the limit.
+    async with rate_limiter.limit_failures(
+        RateLimit(settings.login_rate_limit_per_email_and_ip, ("login-email-ip", email, client)),
+        RateLimit(settings.login_rate_limit_per_email, ("login-email", email)),
+        failure=InvalidCredentialsError,
+    ):
         tokens = await service.login(email, credentials.password)
-    except InvalidCredentialsError:
-        # Concurrent attempts can overshoot a failure limit slightly before they are
-        # recorded; the per-IP limit, counted up front, bounds that.
-        for limit, identifiers in failure_limits:
-            await rate_limiter.record(limit, *identifiers)
-        raise
     return token_response(response, tokens, settings)
 
 

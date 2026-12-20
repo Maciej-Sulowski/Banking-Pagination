@@ -1,10 +1,13 @@
+import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from unittest.mock import patch
 
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+from app.core.config import Settings
 from tests.integration.conftest import DEFAULT_PASSWORD, MakeUser
 
 LOGIN_URL = "/api/v1/auth/login"
@@ -24,6 +27,12 @@ def app(app: FastAPI) -> FastAPI:
         }
     )
     return app
+
+
+@pytest.fixture
+def default_limits(app: FastAPI, settings: Settings) -> None:
+    """Use the limits the application ships with instead of the low ones."""
+    app.state.settings = settings
 
 
 @pytest.fixture
@@ -122,3 +131,26 @@ async def test_too_many_attempts_from_one_address_are_rejected(client: AsyncClie
     )
 
     assert response.status_code == 429
+
+
+@pytest.mark.usefixtures("default_limits")
+async def test_one_attacker_cannot_lock_the_owner_out_with_default_limits(
+    client_from: ClientFrom, make_user: MakeUser
+) -> None:
+    await make_user(email=EMAIL)
+    now = time.time()
+
+    # The attacker sends as many wrong passwords as the limits allow for over an hour,
+    # changing the address within one IPv6 network every time.
+    with patch("time.time", lambda: now):
+        async with client_from("198.51.100.7") as owner:
+            for minute in range(70):
+                now += 60
+                for number in range(10):
+                    async with client_from(f"2001:db8::{minute:x}:{number:x}") as attacker:
+                        await attacker.post(LOGIN_URL, json={"email": EMAIL, "password": "wrong"})
+
+                response = await owner.post(
+                    LOGIN_URL, json={"email": EMAIL, "password": DEFAULT_PASSWORD}
+                )
+                assert response.status_code == 200, f"locked out after {minute + 1} minutes"

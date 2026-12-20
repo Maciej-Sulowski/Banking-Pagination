@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated, Literal, Self
 
 from fastapi import Depends, Request
-from limits import parse
+from limits import parse_many
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
@@ -44,17 +44,19 @@ class Settings(BaseSettings):
     # Browsers treat http://localhost as secure, so this can stay on during development.
     refresh_cookie_secure: bool = True
 
-    # Limits use the "limits" notation, e.g. "10/minute" or "100/hour". See ADR 0006.
+    # Limits use the "limits" notation, e.g. "10/minute" or "5/minute;10/hour".
+    # Keep the hourly limit per email and IP far below the one per email: their ratio is
+    # the number of networks an attacker needs to lock an account's owner out (ADR 0006).
     login_rate_limit_per_ip: str = "10/minute"
-    login_rate_limit_per_email_and_ip: str = "5/minute"
-    login_rate_limit_per_email: str = "30/hour"
+    login_rate_limit_per_email_and_ip: str = "5/minute;10/hour"
+    login_rate_limit_per_email: str = "100/hour"
 
     @field_validator(
         "login_rate_limit_per_ip", "login_rate_limit_per_email_and_ip", "login_rate_limit_per_email"
     )
     @classmethod
     def validate_rate_limit(cls, value: str) -> str:
-        parse(value)  # raises ValueError for an invalid limit, so startup fails early
+        parse_many(value)  # raises ValueError for an invalid limit, so startup fails early
         return value
 
     @model_validator(mode="after")
