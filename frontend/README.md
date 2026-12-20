@@ -20,3 +20,19 @@ npm test               # run tests once
 npm run test:watch     # run tests on every change
 npm run build          # build for production into dist/
 ```
+
+## Structure
+
+```
+src/
+  app/        entry point, providers, router and routes
+  features/   one folder per business domain
+  shared/     UI components, utilities and the API client
+  test/       test setup and helpers
+```
+
+Routes are files in `src/app/routes`. The dev server and the build regenerate
+`src/app/routeTree.gen.ts` from them; commit it together with the routes.
+
+Components in `src/shared/ui` come from [shadcn/ui](https://ui.shadcn.com/):
+`npx shadcn@latest add <component>`.
