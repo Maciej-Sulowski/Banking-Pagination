@@ -23,6 +23,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Not UTC, so that a mix-up between local time and UTC makes a test fail.
+    env: { TZ: "Europe/Warsaw" },
     setupFiles: "./src/test/setup.ts",
     // Undoes vi.spyOn after each test, so a spy cannot leak into the next one.
     restoreMocks: true,
