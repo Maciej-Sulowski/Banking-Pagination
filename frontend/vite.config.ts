@@ -17,6 +17,10 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: { tsconfigPaths: true },
+  server: {
+    // Serves the API from the same origin as the page, as a reverse proxy does in production.
+    proxy: { "/api": "http://localhost:8000" },
+  },
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",

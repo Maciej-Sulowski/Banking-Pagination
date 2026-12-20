@@ -15,13 +15,17 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --build",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "api:schema": "uv run --project ../backend --directory ../backend python -m scripts.export_openapi ../frontend/openapi.json",
+    "api:types": "openapi-typescript openapi.json --output src/shared/api/schema.gen.ts --immutable",
+    "api:generate": "npm run api:schema && npm run api:types"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "openapi-fetch": "^0.17.0",
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -46,6 +50,8 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
+    "msw": "^3.0.12",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
@@ -57,6 +63,9 @@
   "overrides": {
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
+    },
+    "openapi-typescript": {
+      "typescript": "$typescript"
     }
   }
 }

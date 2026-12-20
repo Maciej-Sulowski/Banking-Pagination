@@ -9,7 +9,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["dist", "coverage", "src/app/routeTree.gen.ts"]),
+  globalIgnores(["dist", "coverage", "**/*.gen.ts"]),
   js.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],
