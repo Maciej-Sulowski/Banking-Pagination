@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 
+import type { Account } from "@/features/accounts/api";
 import type { CurrentUser } from "@/features/auth/api";
 
 import { server } from "./server";
@@ -16,6 +17,26 @@ export const bob: CurrentUser = {
   email: "bob@example.com",
   full_name: "Bob Smith",
   role: "customer",
+};
+
+/** Accounts by the ID of their owner. */
+const accounts: Record<string, Account[]> = {
+  [jane.id]: [
+    {
+      id: "11111111-4f89-41d3-9a0c-0305e82c3301",
+      name: "Main account",
+      iban: "GB27DEMO94506544513255",
+      currency: "EUR",
+      balance: "1234.50",
+    },
+    {
+      id: "22222222-4f89-41d3-9a0c-0305e82c3301",
+      name: "Travel",
+      iban: "GB69DEMO88413158115394",
+      currency: "USD",
+      balance: "0.00",
+    },
+  ],
 };
 
 export const PASSWORD = "correct horse battery staple";
@@ -49,6 +70,11 @@ export function mockAuthServer(signedInUser?: CurrentUser) {
     return HttpResponse.json({ access_token: token, token_type: "bearer", expires_in: 600 });
   }
 
+  function findUser(request: Request) {
+    const token = request.headers.get("Authorization")?.replace("Bearer ", "");
+    return token === undefined ? undefined : state.tokens.get(token);
+  }
+
   server.use(
     http.post<never, { email: string; password: string }>(
       "/api/v1/auth/login",
@@ -71,9 +97,14 @@ export function mockAuthServer(signedInUser?: CurrentUser) {
       return new HttpResponse(null, { status: 204 });
     }),
     http.get("/api/v1/users/me", ({ request }) => {
-      const token = request.headers.get("Authorization")?.replace("Bearer ", "");
-      const user = token === undefined ? undefined : state.tokens.get(token);
+      const user = findUser(request);
       return user ? HttpResponse.json(user) : problem(401, "urn:problem:invalid-access-token");
+    }),
+    http.get("/api/v1/accounts", ({ request }) => {
+      const user = findUser(request);
+      return user
+        ? HttpResponse.json(accounts[user.id] ?? [])
+        : problem(401, "urn:problem:invalid-access-token");
     }),
   );
 
