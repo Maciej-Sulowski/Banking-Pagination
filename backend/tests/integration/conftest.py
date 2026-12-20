@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -12,7 +12,10 @@ from testcontainers.community.postgres import PostgresContainer
 
 from app.core.config import Settings
 from app.core.db import create_engine, get_session
+from app.core.security import hash_password
 from app.main import create_app
+from app.modules.users.models import User, UserRole
+from app.modules.users.repository import UserRepository
 from tests.conftest import TEST_JWT_SECRET_KEY
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -86,3 +89,30 @@ def app(settings: Settings, session: AsyncSession) -> FastAPI:
     app = create_app(settings)
     app.dependency_overrides[get_session] = lambda: session
     return app
+
+
+DEFAULT_PASSWORD = "correct horse battery staple"
+
+type MakeUser = Callable[..., Awaitable[User]]
+
+
+@pytest.fixture
+def make_user(session: AsyncSession) -> MakeUser:
+    """Factory for users stored in the test database, with sensible defaults."""
+
+    async def make(
+        email: str = "jane.doe@example.com",
+        password: str = DEFAULT_PASSWORD,
+        role: UserRole = UserRole.CUSTOMER,
+        is_active: bool = True,
+    ) -> User:
+        user = User(
+            email=email,
+            full_name="Jane Doe",
+            password_hash=hash_password(password),
+            role=role,
+            is_active=is_active,
+        )
+        return await UserRepository(session).add(user)
+
+    return make
