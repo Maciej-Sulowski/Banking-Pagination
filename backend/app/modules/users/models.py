@@ -19,7 +19,7 @@ class User(Base):
     __table_args__ = (
         # The database enforces the normalised form too, so rows written without
         # the ORM cannot break case-insensitive uniqueness or login lookups.
-        CheckConstraint("email = lower(trim(email))", name="email_normalized"),
+        CheckConstraint(r"email = lower(email) AND email !~ '\s'", name="email_normalized"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

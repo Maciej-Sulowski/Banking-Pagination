@@ -45,14 +45,20 @@ async def test_database_rejects_unknown_role(session: AsyncSession) -> None:
         )
 
 
-async def test_database_rejects_email_that_is_not_normalized(session: AsyncSession) -> None:
+@pytest.mark.parametrize(
+    "email", ["Jane.Doe@example.com", " jane@example.com", "jane@example.com\t"]
+)
+async def test_database_rejects_email_that_is_not_normalized(
+    session: AsyncSession, email: str
+) -> None:
     # Guards rows written without the ORM, e.g. by a data migration or a seed script.
     with pytest.raises(IntegrityError, match="ck_users_email_normalized"):
         await session.execute(
             text(
                 "INSERT INTO users (id, email, full_name, password_hash, role) "
-                "VALUES (gen_random_uuid(), 'Jane.Doe@example.com', 'X', 'hash', 'customer')"
-            )
+                "VALUES (gen_random_uuid(), :email, 'X', 'hash', 'customer')"
+            ),
+            {"email": email},
         )
 
 
