@@ -56,7 +56,8 @@ copy `access_token` from the response, and paste it into the **Authorize**
 dialog.
 
 Login is rate limited per client IP address, and failed attempts are limited
-per email and IP address pair and per email address. The limits are set with
+per email and IP address pair and per email address. IPv6 clients are counted by
+their /64 network. The limits are set with
 `LOGIN_RATE_LIMIT_PER_IP`, `LOGIN_RATE_LIMIT_PER_EMAIL_AND_IP` and
 `LOGIN_RATE_LIMIT_PER_EMAIL`.
 
