@@ -123,6 +123,20 @@ format with the `application/problem+json` media type:
 
 Services raise subclasses of `AppError` and stay unaware of HTTP.
 
+## HTTP security
+
+Every response carries headers that block content sniffing and framing, and API
+responses are never cached. In production, `Strict-Transport-Security` is added.
+
+CORS is off, because the frontend and the API share one origin. To serve them
+from different subdomains, list the allowed origins:
+
+```bash
+CORS_ALLOWED_ORIGINS='["https://app.example.com"]'
+```
+
+A different domain would not work: the refresh token cookie is `SameSite=Strict`.
+
 ## Tests
 
 Integration tests start a disposable PostgreSQL container with
