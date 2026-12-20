@@ -1,3 +1,4 @@
+import threading
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -18,6 +19,7 @@ from app.core.security import (
     hash_password,
     hash_refresh_token,
     password_needs_rehash,
+    run_hashing,
     verify_password,
 )
 from tests.conftest import TEST_JWT_SECRET_KEY
@@ -48,6 +50,9 @@ class TestPasswords:
         outdated = Argon2Hasher(time_cost=1, memory_cost=8192).hash("correct horse")
 
         assert password_needs_rehash(outdated) is True
+
+    async def test_hashing_runs_outside_the_event_loop_thread(self) -> None:
+        assert await run_hashing(threading.get_ident) != threading.get_ident()
 
 
 class TestAccessToken:

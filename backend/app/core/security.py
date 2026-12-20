@@ -1,9 +1,14 @@
 """Password hashing and token primitives. Knows nothing about users or HTTP."""
 
+import asyncio
 import hashlib
+import os
 import secrets
 import uuid
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from functools import partial
 from typing import Literal
 
 import jwt
@@ -18,6 +23,19 @@ JWT_AUDIENCE = "banking-pagination-web"
 
 # Argon2id with the parameters recommended by the library.
 _password_hash = PasswordHash.recommended()
+
+# Each hash takes tens of milliseconds of CPU time and 64 MiB of memory. A small pool of
+# its own keeps a burst of logins from exhausting either.
+_hashing_pool = ThreadPoolExecutor(
+    max_workers=min(4, os.process_cpu_count() or 1), thread_name_prefix="password-hashing"
+)
+
+
+async def run_hashing[**P, R](function: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
+    """Run a password function in a thread, so that it does not block the event loop."""
+    return await asyncio.get_running_loop().run_in_executor(
+        _hashing_pool, partial(function, *args, **kwargs)
+    )
 
 
 def hash_password(password: str) -> str:
