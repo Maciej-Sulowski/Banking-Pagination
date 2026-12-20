@@ -44,6 +44,21 @@ commit both files. CI fails when they are out of date.
 The dev server proxies `/api` to the backend on `http://localhost:8000`, so the
 browser sees a single origin.
 
+## Session
+
+[ADR 0006](../docs/adr/0006-authentication-strategy.md) describes the tokens.
+`src/features/auth/session.ts` implements the client side:
+
+- the access token is kept in memory only, and a page load restores it from the
+  refresh cookie,
+- a request rejected with 401 is repeated once with a new token,
+- concurrent requests share one refresh call, and a lock shared by all tabs
+  keeps two tabs from using the same refresh token,
+- signing in or out in one tab reaches the others, and cached data is removed
+  whenever the user changes.
+
+Pages under `src/app/routes/_authenticated` require a signed-in user.
+
 ## UI components
 
 Components in `src/shared/ui` come from [shadcn/ui](https://ui.shadcn.com/):

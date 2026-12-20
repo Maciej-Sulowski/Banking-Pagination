@@ -1,6 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRouter, type RouterHistory } from "@tanstack/react-router";
 
+import type { Session } from "@/features/auth/session";
+
 import { ErrorPage } from "./ErrorPage";
 import { NotFoundPage } from "./NotFoundPage";
 import { routeTree } from "./routeTree.gen";
@@ -8,6 +10,7 @@ import { routeTree } from "./routeTree.gen";
 /** Dependencies available to every route's `beforeLoad` and `loader`. */
 export interface RouterContext {
   queryClient: QueryClient;
+  session: Session;
 }
 
 export function createAppRouter(context: RouterContext, history?: RouterHistory) {
