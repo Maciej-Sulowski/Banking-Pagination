@@ -58,6 +58,10 @@ Each revoked token records why it was revoked: rotation, logout, reuse or a
 deactivated account. Only a token that was rotated counts as reuse. A token
 presented after logout is simply rejected, so it does not raise a false alarm.
 
+Every change to a user's tokens happens while holding a lock on the user's row.
+Locking only the presented token would let a concurrent refresh issue a token
+that the revocation does not see.
+
 ### Current user and roles
 
 Each authenticated request loads the user from the database. A deactivated
@@ -84,8 +88,12 @@ only by role.
   | Limit | Counts | Default | Stops |
   | --- | --- | --- | --- |
   | Per client IP address | Every attempt | 10 per minute | One client trying many accounts |
-  | Per email and IP address | Failed attempts | 5 per minute | One client guessing one password |
-  | Per email address | Failed attempts | 30 per hour | A distributed attack on one account |
+  | Per email and IP address | Failed attempts | 5 per minute and 10 per hour | One client guessing one password |
+  | Per email address | Failed attempts | 100 per hour | A distributed attack on one account |
+
+  IPv6 clients are counted by their /64 network, because one client usually
+  controls all of it. Attempts still in progress take up the allowance too, so
+  parallel requests cannot exceed a limit.
 
   An attempt over any limit is refused before the password is checked, so a
   blocked attacker does not learn whether the password was correct.
@@ -124,10 +132,14 @@ only by role.
 - The rate limiter keeps its counters in memory, so the limits apply per
   application process. Running several instances requires shared storage such
   as Redis.
-- The loose per-email limit can still be used to block an account, but only by
-  an attacker who controls many IP addresses, and only for as long as they keep
-  failing 30 times an hour.
-- Expired refresh tokens are deleted when their owner next signs in. Tokens of
-  users who never sign in again stay until a scheduled cleanup job is added.
+- The per-email limit can still be used to block an account, but only by an
+  attacker who controls at least 10 networks: the 100 failures per hour for the
+  account divided by the 10 allowed from one network. Clients that share the
+  owner's public IP address can block the owner on that address.
+- Expired refresh tokens are deleted when their owner next signs in or refreshes
+  a session. Tokens of users who never return stay until a scheduled cleanup job
+  is added. Reuse of a deleted token is rejected, but no longer detected.
+- Passwords are hashed in a small thread pool, so logins do not block other
+  requests. When many arrive at once, logins wait for each other.
 - Sessions renew while the user is active and end after 12 hours of
   inactivity; there is no absolute session lifetime yet.
