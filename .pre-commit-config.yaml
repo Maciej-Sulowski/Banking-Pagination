@@ -34,6 +34,20 @@ repos:
         types_or: [python, pyi]
         files: ^backend/
 
+  # Uses the versions from frontend/package-lock.json. Needs `npm ci` in frontend first.
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint
+        entry: bash -c 'cd frontend && npx --no-install eslint --fix --max-warnings 0 "${@#frontend/}"' --
+        language: system
+        files: ^frontend/.*\.(js|ts|tsx)$
+      - id: prettier
+        name: prettier
+        entry: bash -c 'cd frontend && npx --no-install prettier --write --ignore-unknown "${@#frontend/}"' --
+        language: system
+        files: ^frontend/
+
   - repo: https://github.com/astral-sh/uv-pre-commit
     rev: e32018497cb0b7ec9adbd7af761607d0d29ed4c0  # frozen: 0.13.14
     hooks:

@@ -40,4 +40,5 @@ on staged files before each commit.
 ```bash
 uv tool install pre-commit
 pre-commit install
+(cd frontend && npm ci)   # the ESLint and Prettier hooks use the local packages
 ```
