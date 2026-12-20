@@ -31,6 +31,24 @@ frontend/   React application
 docs/adr/   Architecture Decision Records
 ```
 
+## Quick start
+
+With Docker installed, this builds and starts the whole application with demo
+data:
+
+```bash
+cp .env.example .env
+docker compose --profile app up -d --build --wait
+```
+
+Open <http://localhost:8080> and sign in with the password `demo-password` as:
+
+- `jane.doe@example.com`, a customer with 50,000 transactions
+- `staff@example.com`, a staff member who manages customers
+
+The API documentation is at <http://localhost:8000/docs>. To stop everything
+and delete the data, run `docker compose --profile app down --volumes`.
+
 ## Development
 
 Git hooks are managed with [pre-commit](https://pre-commit.com/). They run
