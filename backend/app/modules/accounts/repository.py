@@ -20,3 +20,7 @@ class AccountRepository:
             .order_by(Account.created_at, Account.name, Account.id)
         )
         return (await self._session.scalars(statement)).all()
+
+    async def get_owned(self, account_id: uuid.UUID, owner_id: uuid.UUID) -> Account | None:
+        statement = select(Account).where(Account.id == account_id, Account.owner_id == owner_id)
+        return await self._session.scalar(statement)

@@ -1,6 +1,7 @@
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ from app.core.db import create_engine, get_session
 from app.core.security import create_access_token, hash_password
 from app.main import create_app
 from app.modules.accounts.models import Account
+from app.modules.transactions.models import Transaction
 from app.modules.users.models import User, UserRole
 from app.modules.users.repository import UserRepository
 from tests.conftest import TEST_JWT_SECRET_KEY
@@ -148,3 +150,28 @@ def make_account(session: AsyncSession) -> MakeAccount:
         return account
 
     return make
+
+
+type AddTransactions = Callable[..., Awaitable[list[Transaction]]]
+
+
+@pytest.fixture
+def add_transactions(session: AsyncSession) -> AddTransactions:
+    """Store one transaction for each booking time."""
+
+    async def add(account: Account, *times: datetime, amount: str = "-12.30") -> list[Transaction]:
+        transactions = [
+            Transaction(
+                account_id=account.id,
+                booked_at=booked_at,
+                amount=Decimal(amount),
+                counterparty="Corner Market",
+                description="Card payment",
+            )
+            for booked_at in times
+        ]
+        session.add_all(transactions)
+        await session.flush()
+        return transactions
+
+    return add

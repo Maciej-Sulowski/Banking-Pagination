@@ -281,6 +281,138 @@
           }
         ]
       }
+    },
+    "/api/v1/accounts/{account_id}/transactions": {
+      "get": {
+        "tags": [
+          "transactions"
+        ],
+        "summary": "List an account's transactions, newest first",
+        "description": "Return 404 for another customer's account, as for one that does not exist.",
+        "operationId": "list_transactions_api_v1_accounts__account_id__transactions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Account Id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Direction"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Direction"
+            }
+          },
+          {
+            "name": "booked_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UtcDatetime"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Earliest booking time, inclusive.",
+              "title": "Booked From"
+            },
+            "description": "Earliest booking time, inclusive."
+          },
+          {
+            "name": "booked_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UtcDatetime"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Latest booking time, exclusive.",
+              "title": "Booked Before"
+            },
+            "description": "Latest booking time, exclusive."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` of the previous page.",
+              "title": "Cursor"
+            },
+            "description": "`next_cursor` of the previous page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPage_TransactionRead_"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error in the RFC 9457 format",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -331,6 +463,43 @@
           "balance"
         ],
         "title": "AccountRead"
+      },
+      "CursorPage_TransactionRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TransactionRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` to get the next page. Null on the last page."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "CursorPage[TransactionRead]"
+      },
+      "Direction": {
+        "type": "string",
+        "enum": [
+          "incoming",
+          "outgoing"
+        ],
+        "title": "Direction"
       },
       "EmailAddress": {
         "type": "string",
@@ -502,6 +671,49 @@
         ],
         "title": "TokenResponse"
       },
+      "TransactionRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "booked_at": {
+            "$ref": "#/components/schemas/UtcDatetime"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount",
+            "description": "Positive for incoming money, negative for outgoing.",
+            "examples": [
+              "-12.30"
+            ]
+          },
+          "counterparty": {
+            "type": "string",
+            "title": "Counterparty",
+            "examples": [
+              "Corner Market"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "examples": [
+              "Card payment"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "booked_at",
+          "amount",
+          "counterparty",
+          "description"
+        ],
+        "title": "TransactionRead"
+      },
       "UserRead": {
         "properties": {
           "id": {
@@ -537,6 +749,10 @@
           "staff"
         ],
         "title": "UserRole"
+      },
+      "UtcDatetime": {
+        "type": "string",
+        "format": "date-time"
       }
     },
     "securitySchemes": {
