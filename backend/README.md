@@ -25,6 +25,7 @@ docker compose up -d --wait              # start PostgreSQL on localhost:5434
 ```bash
 uv sync                                  # install dependencies
 uv run alembic upgrade head              # apply migrations
+uv run python -m scripts.seed_demo_data  # create demo data (about 100,000 transactions)
 uv run alembic revision --autogenerate -m "add users"    # create a migration
 uv run uvicorn app.main:create_app --factory --reload   # http://localhost:8000
 uv run ruff check .                      # lint
@@ -33,6 +34,10 @@ uv run mypy .                            # type check
 uv run pytest                            # run all tests (requires Docker)
 uv run pytest tests/unit                 # run unit tests only
 ```
+
+The demo data includes a customer, `jane.doe@example.com`, and a staff member,
+`staff@example.com`. Both use the password `demo-password`. The script refuses
+to run in production.
 
 Interactive API documentation is served at `/docs` (Swagger UI) and `/redoc`
 outside of production.
