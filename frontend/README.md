@@ -19,6 +19,7 @@ npm run typecheck      # type check
 npm test               # run tests once
 npm run test:watch     # run tests on every change
 npm run build          # build for production into dist/
+npm run api:generate   # regenerate the API types (requires uv)
 ```
 
 ## Structure
@@ -33,6 +34,17 @@ src/
 
 Routes are files in `src/app/routes`. The dev server and the build regenerate
 `src/app/routeTree.gen.ts` from them; commit it together with the routes.
+
+## API types
+
+`openapi.json` is exported from the backend, and `src/shared/api/schema.gen.ts`
+is generated from it. After changing the API, run `npm run api:generate` and
+commit both files. CI fails when they are out of date.
+
+The dev server proxies `/api` to the backend on `http://localhost:8000`, so the
+browser sees a single origin.
+
+## UI components
 
 Components in `src/shared/ui` come from [shadcn/ui](https://ui.shadcn.com/):
 `npx shadcn@latest add <component>`.
