@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from app.core.config import Settings
 from app.core.db import create_engine, get_session
 from app.core.security import hash_password
 from app.main import create_app
+from app.modules.accounts.models import Account
 from app.modules.users.models import User, UserRole
 from app.modules.users.repository import UserRepository
 from tests.conftest import TEST_JWT_SECRET_KEY
@@ -114,5 +116,29 @@ def make_user(session: AsyncSession) -> MakeUser:
             is_active=is_active,
         )
         return await UserRepository(session).add(user)
+
+    return make
+
+
+type MakeAccount = Callable[..., Awaitable[Account]]
+
+
+@pytest.fixture
+def make_account(session: AsyncSession) -> MakeAccount:
+    """Factory for accounts stored in the test database, with sensible defaults."""
+
+    async def make(owner: User, **values: object) -> Account:
+        account = Account(
+            owner_id=owner.id,
+            **{
+                "name": "Main account",
+                "iban": f"GB00TEST{uuid.uuid4().int % 10**14:014d}",
+                "currency": "EUR",
+                **values,
+            },
+        )
+        session.add(account)
+        await session.flush()
+        return account
 
     return make
