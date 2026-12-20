@@ -1,0 +1,65 @@
+name: API contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/openapi.json"
+      - "frontend/package-lock.json"
+      - "frontend/package.json"
+      - "frontend/src/shared/api/schema.gen.ts"
+      - ".github/workflows/api-contract.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/openapi.json"
+      - "frontend/package-lock.json"
+      - "frontend/package.json"
+      - "frontend/src/shared/api/schema.gen.ts"
+      - ".github/workflows/api-contract.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: frontend
+
+jobs:
+  up-to-date:
+    name: Generated API types are up to date
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Regenerate the schema and types
+        run: npm run api:generate
+
+      - name: Fail if the committed files differ
+        run: git diff --exit-code -- openapi.json src/shared/api/schema.gen.ts

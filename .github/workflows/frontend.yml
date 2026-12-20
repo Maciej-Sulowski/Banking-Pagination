@@ -58,3 +58,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Check that the generated route tree is committed
+        run: git diff --exit-code -- src/app/routeTree.gen.ts
