@@ -60,6 +60,12 @@ class UnauthorizedError(AppError):
     headers = {"WWW-Authenticate": "Bearer"}  # noqa: RUF012 - read-only class constant
 
 
+class ForbiddenError(AppError):
+    status = HTTPStatus.FORBIDDEN
+    type = "urn:problem:forbidden"
+    title = "Insufficient permissions"
+
+
 class NotFoundError(AppError):
     status = HTTPStatus.NOT_FOUND
     type = "urn:problem:not-found"
