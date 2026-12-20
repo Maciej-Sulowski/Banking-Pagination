@@ -5,7 +5,9 @@ from sqlalchemy import Connection
 
 from app.core.config import get_settings
 from app.core.db import Base, create_engine
+from app.modules.accounts import models as _accounts_models  # noqa: F401
 from app.modules.auth import models as _auth_models  # noqa: F401
+from app.modules.transactions import models as _transactions_models  # noqa: F401
 from app.modules.users import models as _users_models  # noqa: F401
 
 # Every module's models are imported above, so that autogenerate can see their tables.
