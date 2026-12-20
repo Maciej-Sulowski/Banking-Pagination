@@ -12,7 +12,8 @@ for the module layout.
 
 Settings are read from environment variables or the `.env` file in the
 repository root. Database credentials have no defaults, so the application
-refuses to start without them.
+refuses to start without them. `ENVIRONMENT` defaults to `production`, the
+strictest mode; `.env.example` sets it to `local`.
 
 ```bash
 cp ../.env.example ../.env
