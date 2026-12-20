@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ from testcontainers.community.postgres import PostgresContainer
 
 from app.core.config import Settings
 from app.core.db import create_engine, get_session
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password
 from app.main import create_app
 from app.modules.accounts.models import Account
 from app.modules.users.models import User, UserRole
@@ -91,6 +92,11 @@ def app(settings: Settings, session: AsyncSession) -> FastAPI:
     app = create_app(settings)
     app.dependency_overrides[get_session] = lambda: session
     return app
+
+
+def bearer(user: User, settings: Settings, **kwargs: datetime) -> dict[str, str]:
+    token = create_access_token(user.id, user.role.value, settings, **kwargs)
+    return {"Authorization": f"Bearer {token}"}
 
 
 DEFAULT_PASSWORD = "correct horse battery staple"
