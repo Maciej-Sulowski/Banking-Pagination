@@ -17,3 +17,4 @@ using the next free number.
 | [0004](0004-repository-security-and-branch-protection.md) | Repository security and branch protection | Accepted |
 | [0005](0005-automated-security-scanning.md)      | Automated security scanning               | Accepted |
 | [0006](0006-authentication-strategy.md)          | Authentication strategy                   | Accepted |
+| [0007](0007-pagination-strategy.md)              | Pagination strategy per use case          | Accepted |
