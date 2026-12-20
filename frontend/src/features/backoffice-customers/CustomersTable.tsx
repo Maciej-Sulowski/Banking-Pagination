@@ -4,6 +4,7 @@ import { formatDate } from "@/shared/lib/format";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 
 import type { Customer } from "./api";
+import { DeactivateCustomerButton } from "./DeactivateCustomerButton";
 import type { CustomersSearch } from "./search";
 
 const COLUMNS = [
@@ -52,6 +53,9 @@ export function CustomersTable({ customers, sort, order, isLoading }: CustomersT
             );
           })}
           <TableHead>Status</TableHead>
+          <TableHead>
+            <span className="sr-only">Actions</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -61,6 +65,9 @@ export function CustomersTable({ customers, sort, order, isLoading }: CustomersT
             <TableCell>{customer.email}</TableCell>
             <TableCell>{formatDate(customer.created_at)}</TableCell>
             <TableCell>{customer.is_active ? "Active" : "Inactive"}</TableCell>
+            <TableCell className="text-right">
+              {customer.is_active && <DeactivateCustomerButton customer={customer} />}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
