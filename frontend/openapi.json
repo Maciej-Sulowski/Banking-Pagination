@@ -513,6 +513,55 @@
           }
         }
       }
+    },
+    "/api/v1/backoffice/customers/{customer_id}/deactivate": {
+      "post": {
+        "tags": [
+          "back office"
+        ],
+        "summary": "Deactivate a customer (staff only)",
+        "description": "Block the customer from signing in. Their data is kept. Safe to repeat.",
+        "operationId": "deactivate_customer_api_v1_backoffice_customers__customer_id__deactivate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "customer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerRead"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error in the RFC 9457 format",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

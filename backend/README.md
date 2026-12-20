@@ -99,6 +99,10 @@ pagination; see [ADR 0007](../docs/adr/0007-pagination-strategy.md) for why.
 | `status`            | `active` (default), `inactive` or `all`                         |
 | `search`            | Part of the name or email address, in any letter case           |
 
+`POST /api/v1/backoffice/customers/{customer_id}/deactivate` blocks a customer's
+access at once, including sessions that are already open. Customers are never
+deleted, because their financial records must be kept.
+
 ## Errors
 
 Every error response uses the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)
