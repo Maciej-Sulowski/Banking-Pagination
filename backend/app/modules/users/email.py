@@ -19,6 +19,7 @@ type EmailAddress = Annotated[
         strip_whitespace=True,
         to_lower=True,
         max_length=EMAIL_MAX_LENGTH,
-        pattern=r"^[^@\s]+@[^@\s]+$",
+        # Control characters are excluded too: PostgreSQL cannot store NUL in text.
+        pattern=r"^[^@\s\x00-\x1f\x7f]+@[^@\s\x00-\x1f\x7f]+$",
     ),
 ]

@@ -67,6 +67,32 @@ async def test_login_upgrades_outdated_password_hash(
     assert password_needs_rehash(user.password_hash) is False
 
 
+@pytest.mark.parametrize("email", ["jane\x00@example.com", "jane\x1f@example.com", "jane@"])
+async def test_login_rejects_malformed_email(client: AsyncClient, email: str) -> None:
+    response = await client.post(LOGIN_URL, json={"email": email, "password": "x"})
+
+    assert response.status_code == 422
+
+
+async def test_refresh_deletes_expired_refresh_tokens(
+    client: AsyncClient, make_user: MakeUser, session: AsyncSession
+) -> None:
+    user = await make_user()
+    await client.post(LOGIN_URL, json={"email": user.email, "password": DEFAULT_PASSWORD})
+    await client.post(REFRESH_URL)
+    await session.execute(
+        update(RefreshToken)
+        .where(RefreshToken.revocation_reason == RevocationReason.ROTATED)
+        .values(expires_at=datetime.now(UTC) - timedelta(seconds=1))
+    )
+
+    response = await client.post(REFRESH_URL)
+
+    assert response.status_code == 200
+    # The token just rotated and its successor remain.
+    assert await session.scalar(select(func.count()).select_from(RefreshToken)) == 2
+
+
 async def test_login_deletes_expired_refresh_tokens(
     client: AsyncClient, make_user: MakeUser, session: AsyncSession
 ) -> None:

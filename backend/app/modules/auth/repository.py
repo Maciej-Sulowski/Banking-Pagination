@@ -15,12 +15,16 @@ class RefreshTokenRepository:
         self._session.add(token)
         await self._session.flush()
 
-    async def get_by_hash_for_update(self, token_hash: str) -> RefreshToken | None:
-        """Lock the row, so two concurrent refreshes cannot both rotate the same token."""
-        statement = (
-            select(RefreshToken).where(RefreshToken.token_hash == token_hash).with_for_update()
-        )
+    async def get_owner_id(self, token_hash: str) -> uuid.UUID | None:
+        statement = select(RefreshToken.user_id).where(RefreshToken.token_hash == token_hash)
         return await self._session.scalar(statement)
+
+    async def get_by_hash(self, token_hash: str) -> RefreshToken | None:
+        statement = select(RefreshToken).where(RefreshToken.token_hash == token_hash)
+        return await self._session.scalar(
+            # Reads the row again, in case it changed while waiting for the user lock.
+            statement.execution_options(populate_existing=True)
+        )
 
     async def revoke_family(
         self, family_id: uuid.UUID, now: datetime, reason: RevocationReason
