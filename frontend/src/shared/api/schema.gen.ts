@@ -138,6 +138,26 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/accounts/{account_id}/transactions": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List an account's transactions, newest first
+         * @description Return 404 for another customer's account, as for one that does not exist.
+         */
+        readonly get: operations["list_transactions_api_v1_accounts__account_id__transactions_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -171,6 +191,21 @@ export interface components {
              */
             readonly balance: string;
         };
+        /** CursorPage[TransactionRead] */
+        readonly CursorPage_TransactionRead_: {
+            /** Items */
+            readonly items: readonly components["schemas"]["TransactionRead"][];
+            /**
+             * Next Cursor
+             * @description Pass as `cursor` to get the next page. Null on the last page.
+             */
+            readonly next_cursor: string | null;
+        };
+        /**
+         * Direction
+         * @enum {string}
+         */
+        readonly Direction: "incoming" | "outgoing";
         readonly EmailAddress: string;
         /** FieldProblem */
         readonly FieldProblem: {
@@ -252,6 +287,31 @@ export interface components {
              */
             readonly expires_in: number;
         };
+        /** TransactionRead */
+        readonly TransactionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            readonly id: string;
+            readonly booked_at: components["schemas"]["UtcDatetime"];
+            /**
+             * Amount
+             * @description Positive for incoming money, negative for outgoing.
+             * @example -12.30
+             */
+            readonly amount: string;
+            /**
+             * Counterparty
+             * @example Corner Market
+             */
+            readonly counterparty: string;
+            /**
+             * Description
+             * @example Card payment
+             */
+            readonly description: string;
+        };
         /** UserRead */
         readonly UserRead: {
             /**
@@ -270,6 +330,8 @@ export interface components {
          * @enum {string}
          */
         readonly UserRole: "customer" | "staff";
+        /** Format: date-time */
+        readonly UtcDatetime: string;
     };
     responses: never;
     parameters: never;
@@ -482,6 +544,46 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": readonly components["schemas"]["AccountRead"][];
+                };
+            };
+            /** @description Error in the RFC 9457 format */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly list_transactions_api_v1_accounts__account_id__transactions_get: {
+        readonly parameters: {
+            readonly query?: {
+                readonly direction?: components["schemas"]["Direction"] | null;
+                /** @description Earliest booking time, inclusive. */
+                readonly booked_from?: components["schemas"]["UtcDatetime"] | null;
+                /** @description Latest booking time, exclusive. */
+                readonly booked_before?: components["schemas"]["UtcDatetime"] | null;
+                /** @description `next_cursor` of the previous page. */
+                readonly cursor?: string | null;
+                readonly limit?: number;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly account_id: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["CursorPage_TransactionRead_"];
                 };
             };
             /** @description Error in the RFC 9457 format */

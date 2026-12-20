@@ -72,6 +72,21 @@ their /64 network. The limits are set with
 are strings, such as `"1234.56"`: a JSON number would be read as a float, which
 cannot represent every amount exactly.
 
+## Transaction history
+
+`GET /api/v1/accounts/{account_id}/transactions` returns transactions from the
+newest to the oldest, with cursor pagination:
+
+| Parameter       | Meaning                                                      |
+| --------------- | ------------------------------------------------------------ |
+| `limit`         | Page size, from 1 to 100. The default is 50.                 |
+| `cursor`        | `next_cursor` of the previous page                           |
+| `direction`     | `incoming` or `outgoing`                                     |
+| `booked_from`   | Earliest booking time, inclusive, with a time zone           |
+| `booked_before` | Latest booking time, exclusive, with a time zone             |
+
+`next_cursor` is `null` on the last page. Send the same filters with every page.
+
 ## Errors
 
 Every error response uses the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)
