@@ -2,8 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
-import { createQueryClient } from "./query-client";
-import { createAppRouter } from "./router";
+import { createApp } from "./create-app";
 import "./styles.css";
 
 const container = document.getElementById("root");
@@ -11,8 +10,7 @@ if (!container) {
   throw new Error("Root element is missing from index.html");
 }
 
-const queryClient = createQueryClient();
-const router = createAppRouter({ queryClient });
+const { queryClient, router } = createApp();
 
 createRoot(container).render(
   <StrictMode>
