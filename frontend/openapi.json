@@ -241,10 +241,97 @@
           }
         ]
       }
+    },
+    "/api/v1/accounts": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "List the signed-in user's accounts",
+        "operationId": "list_accounts_api_v1_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Accounts Api V1 Accounts Get"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error in the RFC 9457 format",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccountRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Main account"
+            ]
+          },
+          "iban": {
+            "type": "string",
+            "title": "Iban",
+            "examples": [
+              "GB82WEST12345698765432"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "ISO 4217 code.",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "balance": {
+            "type": "string",
+            "title": "Balance",
+            "examples": [
+              "1234.56"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "iban",
+          "currency",
+          "balance"
+        ],
+        "title": "AccountRead"
+      },
       "EmailAddress": {
         "type": "string",
         "maxLength": 254,

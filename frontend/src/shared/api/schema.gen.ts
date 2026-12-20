@@ -121,10 +121,56 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/v1/accounts": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /** List the signed-in user's accounts */
+        readonly get: operations["list_accounts_api_v1_accounts_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountRead */
+        readonly AccountRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            readonly id: string;
+            /**
+             * Name
+             * @example Main account
+             */
+            readonly name: string;
+            /**
+             * Iban
+             * @example GB82WEST12345698765432
+             */
+            readonly iban: string;
+            /**
+             * Currency
+             * @description ISO 4217 code.
+             * @example EUR
+             */
+            readonly currency: string;
+            /**
+             * Balance
+             * @example 1234.56
+             */
+            readonly balance: string;
+        };
         readonly EmailAddress: string;
         /** FieldProblem */
         readonly FieldProblem: {
@@ -407,6 +453,35 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Error in the RFC 9457 format */
+            readonly default: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly list_accounts_api_v1_accounts_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": readonly components["schemas"]["AccountRead"][];
                 };
             };
             /** @description Error in the RFC 9457 format */

@@ -66,6 +66,12 @@ their /64 network. The limits are set with
 `LOGIN_RATE_LIMIT_PER_IP`, `LOGIN_RATE_LIMIT_PER_EMAIL_AND_IP` and
 `LOGIN_RATE_LIMIT_PER_EMAIL`.
 
+## Accounts
+
+`GET /api/v1/accounts` returns the signed-in user's accounts. Monetary amounts
+are strings, such as `"1234.56"`: a JSON number would be read as a float, which
+cannot represent every amount exactly.
+
 ## Errors
 
 Every error response uses the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)

@@ -6,17 +6,11 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.core.security import create_access_token
 from app.modules.auth.dependencies import StaffUser
-from app.modules.users.models import User, UserRole
-from tests.integration.conftest import MakeUser
+from app.modules.users.models import UserRole
+from tests.integration.conftest import MakeUser, bearer
 
 ME_URL = "/api/v1/users/me"
-
-
-def bearer(user: User, settings: Settings, **kwargs: datetime) -> dict[str, str]:
-    token = create_access_token(user.id, user.role.value, settings, **kwargs)
-    return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
