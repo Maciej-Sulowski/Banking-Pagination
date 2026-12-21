@@ -1,0 +1,8 @@
+# Everything is left out unless listed, so that a local .env can never end up in an image.
+*
+!app
+!migrations
+!scripts
+!pyproject.toml
+!uv.lock
+**/__pycache__
