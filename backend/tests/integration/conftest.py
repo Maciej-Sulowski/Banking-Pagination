@@ -115,10 +115,11 @@ def make_user(session: AsyncSession) -> MakeUser:
         password: str = DEFAULT_PASSWORD,
         role: UserRole = UserRole.CUSTOMER,
         is_active: bool = True,
+        full_name: str = "Jane Doe",
     ) -> User:
         user = User(
             email=email,
-            full_name="Jane Doe",
+            full_name=full_name,
             password_hash=hash_password(password),
             role=role,
             is_active=is_active,

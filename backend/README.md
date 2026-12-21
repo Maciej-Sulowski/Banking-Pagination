@@ -87,6 +87,18 @@ newest to the oldest, with cursor pagination:
 
 `next_cursor` is `null` on the last page. Send the same filters with every page.
 
+## Back office
+
+`GET /api/v1/backoffice/customers` is available to staff only. It uses offset
+pagination; see [ADR 0007](../docs/adr/0007-pagination-strategy.md) for why.
+
+| Parameter           | Meaning                                                         |
+| ------------------- | --------------------------------------------------------------- |
+| `page`, `page_size` | Page number from 1, and its size up to 100. The default is 20.  |
+| `sort`, `order`     | `full_name`, `email` or `created_at`, and `asc` or `desc`       |
+| `status`            | `active` (default), `inactive` or `all`                         |
+| `search`            | Part of the name or email address, in any letter case           |
+
 ## Errors
 
 Every error response uses the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)

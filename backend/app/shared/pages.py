@@ -10,3 +10,12 @@ class CursorPage[Item](BaseModel):
     next_cursor: str | None = Field(
         description="Pass as `cursor` to get the next page. Null on the last page."
     )
+
+
+class OffsetPage[Item](BaseModel):
+    """A numbered page. A page after the last one is empty, not an error."""
+
+    items: Sequence[Item]
+    total: int = Field(description="Number of matching items on all pages.", examples=[137])
+    page: int = Field(examples=[1])
+    page_size: int = Field(examples=[20])
