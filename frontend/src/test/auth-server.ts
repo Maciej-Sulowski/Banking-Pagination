@@ -19,6 +19,13 @@ export const bob: CurrentUser = {
   role: "customer",
 };
 
+export const staff: CurrentUser = {
+  id: "5e1f0305-4f89-41d3-9a0c-3f2504e0e82c",
+  email: "staff@example.com",
+  full_name: "Sam Staff",
+  role: "staff",
+};
+
 /** Accounts by the ID of their owner. */
 const accounts: Record<string, Account[]> = {
   [jane.id]: [
