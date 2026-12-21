@@ -4,29 +4,29 @@
  */
 
 export interface paths {
-    readonly "/health": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
         /** Liveness probe */
-        readonly get: operations["health_health_get"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
+        get: operations["health_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    readonly "/health/ready": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    "/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
         /**
          * Readiness probe
@@ -35,303 +35,303 @@ export interface paths {
          *     Kept separate from liveness, because restarting the application does not fix
          *     a database outage.
          */
-        readonly get: operations["readiness_health_ready_get"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
+        get: operations["readiness_health_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    readonly "/api/v1/auth/login": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        readonly get?: never;
-        readonly put?: never;
+        get?: never;
+        put?: never;
         /**
          * Sign in with email and password
          * @description Return an access token and set the refresh token cookie.
          */
-        readonly post: operations["login_api_v1_auth_login_post"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    readonly "/api/v1/auth/refresh": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        readonly get?: never;
-        readonly put?: never;
+        get?: never;
+        put?: never;
         /**
          * Exchange the refresh token cookie for new tokens
          * @description Rotate the refresh token. Reusing an old one signs out every session of that login.
          */
-        readonly post: operations["refresh_api_v1_auth_refresh_post"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
+        post: operations["refresh_api_v1_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    readonly "/api/v1/auth/logout": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        readonly get?: never;
-        readonly put?: never;
+        get?: never;
+        put?: never;
         /**
          * Sign out
          * @description Revoke the session and clear the cookie. Succeeds even without a session.
          */
-        readonly post: operations["logout_api_v1_auth_logout_post"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    readonly "/api/v1/users/me": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    "/api/v1/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
         /** Get the signed-in user */
-        readonly get: operations["read_current_user_api_v1_users_me_get"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
+        get: operations["read_current_user_api_v1_users_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    readonly "/api/v1/accounts": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    "/api/v1/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
         /** List the signed-in user's accounts */
-        readonly get: operations["list_accounts_api_v1_accounts_get"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
+        get: operations["list_accounts_api_v1_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    readonly "/api/v1/accounts/{account_id}/transactions": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    "/api/v1/accounts/{account_id}/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
         /**
          * List an account's transactions, newest first
          * @description Return 404 for another customer's account, as for one that does not exist.
          */
-        readonly get: operations["list_transactions_api_v1_accounts__account_id__transactions_get"];
-        readonly put?: never;
-        readonly post?: never;
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
+        get: operations["list_transactions_api_v1_accounts__account_id__transactions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** AccountRead */
-        readonly AccountRead: {
+        AccountRead: {
             /**
              * Id
              * Format: uuid
              */
-            readonly id: string;
+            id: string;
             /**
              * Name
              * @example Main account
              */
-            readonly name: string;
+            name: string;
             /**
              * Iban
              * @example GB82WEST12345698765432
              */
-            readonly iban: string;
+            iban: string;
             /**
              * Currency
              * @description ISO 4217 code.
              * @example EUR
              */
-            readonly currency: string;
+            currency: string;
             /**
              * Balance
              * @example 1234.56
              */
-            readonly balance: string;
+            balance: string;
         };
         /** CursorPage[TransactionRead] */
-        readonly CursorPage_TransactionRead_: {
+        CursorPage_TransactionRead_: {
             /** Items */
-            readonly items: readonly components["schemas"]["TransactionRead"][];
+            items: components["schemas"]["TransactionRead"][];
             /**
              * Next Cursor
              * @description Pass as `cursor` to get the next page. Null on the last page.
              */
-            readonly next_cursor: string | null;
+            next_cursor: string | null;
         };
         /**
          * Direction
          * @enum {string}
          */
-        readonly Direction: "incoming" | "outgoing";
-        readonly EmailAddress: string;
+        Direction: "incoming" | "outgoing";
+        EmailAddress: string;
         /** FieldProblem */
-        readonly FieldProblem: {
+        FieldProblem: {
             /**
              * Field
              * @example query.limit
              */
-            readonly field: string;
+            field: string;
             /**
              * Message
              * @example Input should be less than or equal to 100
              */
-            readonly message: string;
+            message: string;
         };
         /** HealthResponse */
-        readonly HealthResponse: {
+        HealthResponse: {
             /**
              * Status
              * @constant
              */
-            readonly status: "ok";
+            status: "ok";
         };
         /** LoginRequest */
-        readonly LoginRequest: {
+        LoginRequest: {
             /** @example jane.doe@example.com */
-            readonly email: components["schemas"]["EmailAddress"];
+            email: components["schemas"]["EmailAddress"];
             /** Password */
-            readonly password: string;
+            password: string;
         };
         /** ProblemDetails */
-        readonly ProblemDetails: {
+        ProblemDetails: {
             /**
              * Type
              * @description Stable identifier of the problem type.
              * @default about:blank
              * @example urn:problem:validation-error
              */
-            readonly type: string;
+            type: string;
             /**
              * Title
              * @example Validation error
              */
-            readonly title: string;
+            title: string;
             /**
              * Status
              * @example 422
              */
-            readonly status: number;
+            status: number;
             /**
              * Detail
              * @example The request is invalid.
              */
-            readonly detail?: string | null;
+            detail?: string | null;
             /**
              * Instance
              * @example /api/v1/transactions
              */
-            readonly instance?: string | null;
+            instance?: string | null;
             /**
              * Errors
              * @description Invalid fields. Present only for validation errors.
              */
-            readonly errors?: readonly components["schemas"]["FieldProblem"][] | null;
+            errors?: components["schemas"]["FieldProblem"][] | null;
         };
         /** TokenResponse */
-        readonly TokenResponse: {
+        TokenResponse: {
             /** Access Token */
-            readonly access_token: string;
+            access_token: string;
             /**
              * Token Type
              * @default bearer
              * @constant
              */
-            readonly token_type: "bearer";
+            token_type: "bearer";
             /**
              * Expires In
              * @description Access token lifetime in seconds.
              * @example 600
              */
-            readonly expires_in: number;
+            expires_in: number;
         };
         /** TransactionRead */
-        readonly TransactionRead: {
+        TransactionRead: {
             /**
              * Id
              * Format: uuid
              */
-            readonly id: string;
-            readonly booked_at: components["schemas"]["UtcDatetime"];
+            id: string;
+            booked_at: components["schemas"]["UtcDatetime"];
             /**
              * Amount
              * @description Positive for incoming money, negative for outgoing.
              * @example -12.30
              */
-            readonly amount: string;
+            amount: string;
             /**
              * Counterparty
              * @example Corner Market
              */
-            readonly counterparty: string;
+            counterparty: string;
             /**
              * Description
              * @example Card payment
              */
-            readonly description: string;
+            description: string;
         };
         /** UserRead */
-        readonly UserRead: {
+        UserRead: {
             /**
              * Id
              * Format: uuid
              */
-            readonly id: string;
+            id: string;
             /** Email */
-            readonly email: string;
+            email: string;
             /** Full Name */
-            readonly full_name: string;
-            readonly role: components["schemas"]["UserRole"];
+            full_name: string;
+            role: components["schemas"]["UserRole"];
         };
         /**
          * UserRole
          * @enum {string}
          */
-        readonly UserRole: "customer" | "staff";
+        UserRole: "customer" | "staff";
         /** Format: date-time */
-        readonly UtcDatetime: string;
+        UtcDatetime: string;
     };
     responses: never;
     parameters: never;
@@ -341,258 +341,258 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    readonly health_health_get: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    health_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        readonly requestBody?: never;
-        readonly responses: {
+        requestBody?: never;
+        responses: {
             /** @description Successful Response */
-            readonly 200: {
+            200: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["HealthResponse"];
+                    "application/json": components["schemas"]["HealthResponse"];
                 };
             };
             /** @description Error in the RFC 9457 format */
-            readonly default: {
+            default: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    readonly readiness_health_ready_get: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    readiness_health_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        readonly requestBody?: never;
-        readonly responses: {
+        requestBody?: never;
+        responses: {
             /** @description Successful Response */
-            readonly 200: {
+            200: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["HealthResponse"];
+                    "application/json": components["schemas"]["HealthResponse"];
                 };
             };
             /** @description Error in the RFC 9457 format */
-            readonly default: {
+            default: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    readonly login_api_v1_auth_login_post: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["LoginRequest"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
             };
         };
-        readonly responses: {
+        responses: {
             /** @description Successful Response */
-            readonly 200: {
+            200: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["TokenResponse"];
+                    "application/json": components["schemas"]["TokenResponse"];
                 };
             };
             /** @description Too many login attempts. See the Retry-After header. */
-            readonly 429: {
+            429: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Error in the RFC 9457 format */
-            readonly default: {
+            default: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    readonly refresh_api_v1_auth_refresh_post: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: {
-                readonly refresh_token?: string | null;
+    refresh_api_v1_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                refresh_token?: string | null;
             };
         };
-        readonly requestBody?: never;
-        readonly responses: {
+        requestBody?: never;
+        responses: {
             /** @description Successful Response */
-            readonly 200: {
+            200: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["TokenResponse"];
+                    "application/json": components["schemas"]["TokenResponse"];
                 };
             };
             /** @description Error in the RFC 9457 format */
-            readonly default: {
+            default: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    readonly logout_api_v1_auth_logout_post: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: {
-                readonly refresh_token?: string | null;
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                refresh_token?: string | null;
             };
         };
-        readonly requestBody?: never;
-        readonly responses: {
+        requestBody?: never;
+        responses: {
             /** @description Successful Response */
-            readonly 204: {
+            204: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content?: never;
             };
             /** @description Error in the RFC 9457 format */
-            readonly default: {
+            default: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    readonly read_current_user_api_v1_users_me_get: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    read_current_user_api_v1_users_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        readonly requestBody?: never;
-        readonly responses: {
+        requestBody?: never;
+        responses: {
             /** @description Successful Response */
-            readonly 200: {
+            200: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["UserRead"];
+                    "application/json": components["schemas"]["UserRead"];
                 };
             };
             /** @description Error in the RFC 9457 format */
-            readonly default: {
+            default: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    readonly list_accounts_api_v1_accounts_get: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
+    list_accounts_api_v1_accounts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        readonly requestBody?: never;
-        readonly responses: {
+        requestBody?: never;
+        responses: {
             /** @description Successful Response */
-            readonly 200: {
+            200: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": readonly components["schemas"]["AccountRead"][];
+                    "application/json": components["schemas"]["AccountRead"][];
                 };
             };
             /** @description Error in the RFC 9457 format */
-            readonly default: {
+            default: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    readonly list_transactions_api_v1_accounts__account_id__transactions_get: {
-        readonly parameters: {
-            readonly query?: {
-                readonly direction?: components["schemas"]["Direction"] | null;
+    list_transactions_api_v1_accounts__account_id__transactions_get: {
+        parameters: {
+            query?: {
+                direction?: components["schemas"]["Direction"] | null;
                 /** @description Earliest booking time, inclusive. */
-                readonly booked_from?: components["schemas"]["UtcDatetime"] | null;
+                booked_from?: components["schemas"]["UtcDatetime"] | null;
                 /** @description Latest booking time, exclusive. */
-                readonly booked_before?: components["schemas"]["UtcDatetime"] | null;
+                booked_before?: components["schemas"]["UtcDatetime"] | null;
                 /** @description `next_cursor` of the previous page. */
-                readonly cursor?: string | null;
-                readonly limit?: number;
+                cursor?: string | null;
+                limit?: number;
             };
-            readonly header?: never;
-            readonly path: {
-                readonly account_id: string;
+            header?: never;
+            path: {
+                account_id: string;
             };
-            readonly cookie?: never;
+            cookie?: never;
         };
-        readonly requestBody?: never;
-        readonly responses: {
+        requestBody?: never;
+        responses: {
             /** @description Successful Response */
-            readonly 200: {
+            200: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": components["schemas"]["CursorPage_TransactionRead_"];
+                    "application/json": components["schemas"]["CursorPage_TransactionRead_"];
                 };
             };
             /** @description Error in the RFC 9457 format */
-            readonly default: {
+            default: {
                 headers: {
-                    readonly [name: string]: unknown;
+                    [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

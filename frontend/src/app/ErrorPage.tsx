@@ -7,13 +7,10 @@ export function ErrorPage() {
   const router = useRouter();
 
   return (
-    <main
-      className="mx-auto flex max-w-md flex-col items-center gap-4 p-8 text-center"
-      role="alert"
-    >
+    <div className="mx-auto flex max-w-md flex-col items-center gap-4 p-8 text-center" role="alert">
       <h1 className="text-2xl font-semibold">Something went wrong</h1>
       <p className="text-muted-foreground">Please try again in a moment.</p>
       <Button onClick={() => void router.invalidate()}>Try again</Button>
-    </main>
+    </div>
   );
 }

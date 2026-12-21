@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "api:schema": "uv run --project ../backend --directory ../backend python -m scripts.export_openapi ../frontend/openapi.json",
-    "api:types": "openapi-typescript openapi.json --output src/shared/api/schema.gen.ts --immutable",
+    "api:types": "openapi-typescript openapi.json --output src/shared/api/schema.gen.ts",
     "api:generate": "npm run api:schema && npm run api:types"
   },
   "dependencies": {
