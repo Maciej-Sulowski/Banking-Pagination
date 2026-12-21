@@ -6,6 +6,7 @@ from fastapi import APIRouter, FastAPI
 from app.core.config import API_V1_PREFIX, Settings, get_settings
 from app.core.db import create_engine, create_session_factory
 from app.core.errors import ERROR_RESPONSES, register_error_handlers
+from app.core.http_security import add_http_security
 from app.core.rate_limit import RateLimiter
 from app.modules.accounts.router import router as accounts_router
 from app.modules.auth.router import router as auth_router
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = create_session_factory(engine)
     app.state.rate_limiter = RateLimiter()
     register_error_handlers(app)
+    add_http_security(app, settings)
 
     api = APIRouter(prefix=API_V1_PREFIX)
     api.include_router(auth_router)

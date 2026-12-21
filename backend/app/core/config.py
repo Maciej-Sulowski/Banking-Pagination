@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -44,6 +45,10 @@ class Settings(BaseSettings):
     # Browsers treat http://localhost as secure, so this can stay on during development.
     refresh_cookie_secure: bool = True
 
+    # Empty, because the frontend and the API share one origin. Set it only to serve them from
+    # different subdomains, e.g. CORS_ALLOWED_ORIGINS='["https://app.example.com"]'.
+    cors_allowed_origins: list[str] = []
+
     # Limits use the "limits" notation, e.g. "10/minute" or "5/minute;10/hour".
     # Keep the hourly limit per email and IP far below the one per email: their ratio is
     # the number of networks an attacker needs to lock an account's owner out (ADR 0006).
@@ -57,6 +62,16 @@ class Settings(BaseSettings):
     @classmethod
     def validate_rate_limit(cls, value: str) -> str:
         parse_many(value)  # raises ValueError for an invalid limit, so startup fails early
+        return value
+
+    @field_validator("cors_allowed_origins")
+    @classmethod
+    def validate_origins(cls, value: list[str]) -> list[str]:
+        for origin in value:
+            # Browsers send exactly this form, so anything else would never match. It also
+            # rules out "*" and "null", which would open the API to any site.
+            if not re.fullmatch(r"https?://[a-z0-9.-]+(:\d+)?", origin):
+                raise ValueError(f"{origin!r} is not an origin such as https://app.example.com")
         return value
 
     @model_validator(mode="after")
