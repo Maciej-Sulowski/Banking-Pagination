@@ -3,6 +3,7 @@ import { type SubmitEvent, useId } from "react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { NativeSelect } from "@/shared/ui/native-select";
 
 import { filtersSchema, type TransactionFilters } from "./filters";
 
@@ -30,16 +31,15 @@ export function TransactionFiltersForm({ filters, onChange }: TransactionFilters
     >
       <div className="grid gap-2">
         <Label htmlFor={`${id}-direction`}>Direction</Label>
-        <select
+        <NativeSelect
           id={`${id}-direction`}
           name="direction"
           defaultValue={filters.direction ?? ""}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <option value="">All</option>
           <option value="incoming">Incoming</option>
           <option value="outgoing">Outgoing</option>
-        </select>
+        </NativeSelect>
       </div>
       {(["from", "to"] as const).map((name) => (
         <div key={name} className="grid gap-2">
